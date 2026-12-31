@@ -58,6 +58,7 @@ function render(scroll=false){
  const s=state,done=s.at===8;
  const [name,place,hour,img,which]=rooms[s.at];
  const picture=cup?img:arrival?'arrival/'+img:'breakfast/'+(done&&!s.alive?7:img);
+ if(cup)rooms[0][4]=s.alive?[0,3]:[0];
  if(!breakfast)showCompany(s);
  if(cup)showFloor(s);
  if($('set').dataset.src!==String(picture)){
@@ -76,6 +77,7 @@ function render(scroll=false){
  if(done)out.innerHTML='<h2>'+(arrival?'At the lodge gates':cup?'A voice from above':s.alive?'The second egg':'An empty place')+'</h2>'+paras(ending(s));
  else if(s.aside)out.innerHTML='<q>'+html(s.aside.action)+'</q>'+paras(s.aside.text)+'<details><summary>Reread the scene</summary>'+paras(reading(s))+'</details>';
  else out.innerHTML=paras(reading(s));
+ if(cup)showReaction(s,out);
  if(breakfast&&linked&&s.at===0&&!s.aside){
   const bridge=document.createElement('p');
   bridge.className='bridge';
@@ -184,7 +186,7 @@ function journal(){
  for(let i=0;i<=state.at;i++){
   let turn=records.find(o=>o.at===i&&o.main);if(!turn)continue;
   content+='<section class="entry"><h3>'+rooms[i][0]+'</h3>'+paras(turn.text);
-  records.filter(o=>o.at===i&&!o.main).forEach(o=>{content+='<div class="small">'+(o.inspection?'I looked more closely.':o.improvised?'My interruption · Gemini':'My interruption')+'</div><q>'+html(o.action)+'</q>'+paras(o.text)});
+  records.filter(o=>o.at===i&&!o.main).forEach(o=>{content+='<div class="small">'+(o.topic==='charge'?'An accusation I couldn’t support':o.topic==='hunch'?'A private suspicion':o.inspection?'I looked more closely.':o.improvised?'My interruption · Gemini':'My interruption')+'</div><q>'+html(o.action)+'</q>'+paras(o.text)});
   if(turn.action)content+='<p><i>'+html(turn.action)+'</i></p>';
   content+='</section>'
  }
@@ -193,7 +195,7 @@ function journal(){
 }
 $('notes').onclick=()=>{
  const content=state.clues.slice().reverse().map(k=>'<div class="entry"><h3>'+evidence[k][0]+'</h3>'+paras(evidence[k][1])+'</div>').join('');
- pop('My notebook',(!breakfast?castList():'')+(content||(!breakfast?'':'<div class="prose"><p>I have yet to put pencil to paper.</p></div>'))+'<button class="primary" id="journal">Read my account</button><button class="plain" id="back">Back to Styles</button>');
+ pop('My notebook',(!breakfast?castList():'')+(cup?privateNotes(state):'')+(content||(!breakfast?'':'<div class="prose"><p>I have yet to put pencil to paper.</p></div>'))+'<button class="primary" id="journal">Read my account</button><button class="plain" id="back">Back to Styles</button>');
  if(!breakfast)document.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>meet(Number(b.dataset.person),true));
  $('journal').onclick=journal;$('back').onclick=hide;
 };
@@ -203,7 +205,7 @@ function restart(){
 }
 $('menuBtn').onclick=()=>{
  const premise=cup?'You are Captain Hastings. Two sounds, a moment apart. What happened in Emily’s room before dawn?':arrival?'You are Captain Hastings, on leave from the Front. You’ve known the house since boyhood. How well do you know the people who live in it?':'You are Captain Hastings, a guest at Styles Court. Dorcas has counted seven letters. You have six.';
- const help=cup?'Touch a portrait or an object on the carpet for a closer look. Your notebook remembers what you find.':arrival?'Touch a portrait to get acquainted. The notebook keeps track of everyone you meet.':'Touch an object to examine it.';
+ const help=cup?'Touch a face to get acquainted or a magnifying glass to examine an object. A tick means you’ve looked closely. Try typing a suspicion in private before you risk an accusation.':arrival?'Touch a portrait to get acquainted. The notebook keeps track of everyone you meet.':'Touch an object to examine it.';
  const one='<a class="plain toChapter" href="/">Chapter I · I Go to Styles</a>';
  const two='<a class="plain toChapter" href="/two-breakfasts/'+suffix+'">Chapter II · Two Breakfasts</a>';
  const three='<a class="plain toChapter" href="/broken-cup/'+suffix+'">Chapter III · The Broken Cup</a>';

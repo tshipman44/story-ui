@@ -1,6 +1,6 @@
 function portrait(i){
  const position=(i%3*50)+'% '+(Math.floor(i/3)*50)+'%';
- return '<span class="likeness" aria-hidden="true" style="background-position:'+position+'"></span>';
+ return '<span class="likeness" data-face="'+i+'" aria-hidden="true" style="background-position:'+position+'"></span>';
 }
 function showCompany(s){
  const ids=rooms[s.at][4],company=$('company');

@@ -84,3 +84,52 @@ test('Gemini may supply a local reaction but cannot introduce the confession',as
  line='Lawrence confessed to breaking it.';assert.equal(await handler(req,res),204);
  line='John held out a saucer.';assert.equal(await handler(req,res),204);
 });
+
+test('hunches and genuine questions stay separate from public allegations in all eight scenes',()=>{
+ const s=fresh();
+ for(let at=0;at<8;at++){
+  for(const claim of ['I accuse Lawrence of murder','Cynthia did it','You killed her!','John is the killer','Alfred poisoned Emily','Tell John that Cynthia did it','It was Mary','Arrest Alfred','The murderer is Lawrence','Shout that I think he killed her']){
+   const copy=structuredClone(s);
+   act(copy,claim);assert.equal(copy.at,at,claim);assert.equal(copy.charges,1,claim);
+   assert.equal(copy.aside.topic,'charge');assert.equal(copy.unretracted,true);
+   assert.equal(copy.report,'');assert.deepEqual([...copy.clues],[...s.clues]);
+  }
+  for(const q of ['Did Cynthia do it?','Could Lawrence have poisoned Emily?','Is John the killer?','I suspect Cynthia','I think he killed Emily','Don’t accuse Lawrence']){
+   const copy=structuredClone(s);act(copy,q);
+   assert.equal(copy.charges,undefined,q);assert.equal(copy.at,at,q);
+   if(q.startsWith('I '))assert.equal(copy.aside.topic,'hunch');
+  }
+  act(s,0);
+ }
+});
+test('an unfounded charge costs the confidence, one timely retraction can restore it',()=>{
+ const witness=(...actions)=>play(0,1,0,0,...actions,0,0,0);
+ const charge='I accuse Lawrence of murdering Emily';
+ const mistake=witness(charge);
+ assert.equal(mistake.admitted,true);assert.equal(mistake.confidence,false);
+ assert.equal(witness('I suspect Lawrence').confidence,true);
+ assert.equal(witness(charge,'I withdraw my accusation.').confidence,true);
+ assert.equal(witness(charge,'I apologise',charge,'sorry').confidence,false);
+ const testimony=reading(mistake);act(mistake,'I retract it');
+ assert.equal(reading(mistake),testimony);
+ const saved=JSON.parse(JSON.stringify(witness(charge)));
+ act(saved,1);assert.match(ending(saved),/checked/);
+});
+test('a charge about the cup requires grounds and never establishes a murderer',()=>{
+ const accusation='Accuse Lawrence of crushing the cup';
+ const s=play(0,0,0,1);
+ assert.equal(intent(s,accusation).topic,'charge');
+ act(s,'inspect the boot');assert.equal(intent(s,accusation).choice,1);
+ assert.equal(intent(s,'Accuse Lawrence of murder because of the broken cup').topic,'charge');
+ assert.equal(intent(s,'I killed Emily').topic,'confess');
+ assert.equal(intent(s,'inspect the heel').topic,'boot');
+});
+test('every playable scene has a portrait and a detail, all discoveries have notebook text',()=>{
+ const {rooms,faces,nearby,details,closeups}=vm.runInNewContext(game+'\n'+read('broken-cup/room.js')+'\n;({rooms,faces,nearby,details,closeups})');
+ for(const [i,room] of rooms.entries()){
+  assert.ok(room[4].length);for(const person of room[4])assert.ok(faces[person]&&evidence['face'+person]);
+  if(i<8&&i!==2&&i!==3)assert.ok(details[nearby[i]]);
+ }
+ for(const key of [...Object.keys(details),...Object.keys(closeups)])assert.ok(evidence[key]);
+ assert.equal(rooms[8][4][0],9);
+});
