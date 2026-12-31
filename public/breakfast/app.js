@@ -92,10 +92,10 @@ for(let j=0;j<23;j++){
 }
 function promptLead(){
  const s=state,lv=nudge(s),cue=$('cue');cue.hidden=!lv;cue.dataset.level=lv;
- if(lv)cue.textContent=pulls[s.at][lv-1];
+ if(lv)cue.textContent=(sixth&&s.reply?departures[s.at].cues:pulls[s.at])[lv-1];
  [...$('moves').children].forEach((b,i)=>{
    // Never mark either consequential decision as the preferred one.
-   b.classList.toggle('strong',lv>=2 && (lv===3||(!breakfast||[4,7].includes(s.at))||!i));
+   b.classList.toggle('strong',lv>=2 && (sixth&&s.reply?!i:lv===3||!breakfast||[4,7].includes(s.at)||!i));
  });
 }
 // Prepare the next set while the reader finishes the current scene.
@@ -262,13 +262,15 @@ $('modal').onclick=e=>{if(e.target===$('modal'))hide()};
 $('close').onclick=hide;
 function journal(){
  let records=state.history.slice();
- if(state.at<8)records.push({at:state.at,text:reading(state),main:true,action:''});
- else records.push({at:8,text:state.expelled?sentAway:ending(state),main:true,action:''});
+ if(state.at<8&&!state.reply)records.push({at:state.at,text:reading(state),main:true,action:''});
+ else if(state.at===8)records.push({at:8,text:state.expelled?sentAway:ending(state),main:true,action:''});
  let content='<p class="cap">Chapter '+number+' · '+chapter+'</p>';
  for(let i=0;i<=state.at;i++){
   let turn=records.find(o=>o.at===i&&o.main);if(!turn)continue;
   content+='<section class="entry"><h3>'+rooms[i][0]+'</h3>'+paras(turn.text);
-  records.filter(o=>o.at===i&&!o.main).forEach(o=>{content+='<div class="small">'+(o.topic==='charge'?'An accusation I couldn’t support':o.topic==='hunch'?'A private suspicion':o.inspection?'I looked more closely.':o.improvised?'My interruption · Gemini':'My interruption')+'</div><q>'+html(o.action)+'</q>'+paras(o.text)});
+  records.filter(o=>o.at===i&&!o.main).forEach(o=>{
+   if(o.dialogue){content+='<p><i>'+html(o.action)+'</i></p>'+paras(o.text);return}
+   content+='<div class="small">'+(o.topic==='charge'?'An accusation I couldn’t support':o.topic==='hunch'?'A private suspicion':o.inspection?'I looked more closely.':o.improvised?'My interruption · Gemini':'My interruption')+'</div><q>'+html(o.action)+'</q>'+paras(o.text)});
   if(turn.action)content+='<p><i>'+html(turn.action)+'</i></p>';
   content+='</section>'
  }

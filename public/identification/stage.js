@@ -31,7 +31,8 @@ function pose(frame,cols){
 async function perform(s,id,now){
  const cols=id===3?4:3;
  const sequence=[[2,0,1,0],[0,3,4,0],[5,3,4,2],[],[0,1,2,0,5],[5,2,0,1,0],knows(s,'love')?[2,3,4]:[2,5,0],[0,1,0,3,5]][s.at];
- const frames=s.aside&&id!==3?(id===0?[5,3,4,2]:[3,5,0]):sequence;
+ const replies={2:s.reply?.choice?[2,1,0]:[0,3,4,2],6:[5,2,0],7:s.report==='trap'?[5,9,11]:[5,4,3,7]};
+ const frames=s.aside&&id!==3?(id===0?[5,3,4,2]:[3,5,0]):s.reply?replies[s.at]:sequence;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){pose(frames.at(-1),cols);return}
  pose(frames[0],cols);
  await prepare(id);
@@ -40,7 +41,7 @@ async function perform(s,id,now){
   if(now!==cue)return;
   const n=frames[i++];
   pose(n,cols);
-  if(s.at===6&&!s.aside&&n===3&&knows(s,'love'))$('pea').className='miss';
+  if(s.at===6&&!s.reply&&!s.aside&&n===3&&knows(s,'love'))$('pea').className='miss';
   if(i<frames.length)timer=setTimeout(tick,n===1?125:n===3&&id===2?980:n===3?230:n===4?260:410);
   else if(id===2&&s.at===4)timer=setTimeout(()=>{i=0;tick()},4800);
   else if(id===0&&s.at===1)timer=setTimeout(()=>{i=0;tick()},7100);
@@ -87,6 +88,7 @@ function showStage(s){
  if(next===token)return;
  token=next;clearTimeout(timer);cue++;
  $('pea').className='';
+ document.body.classList.toggle('can-leave',!!s.reply);
  $('consult').hidden=lost;
  $('consult').onclick=()=>{
   pop('Hercule Poirot','<span class="portrait visit belgian"></span><div class="prose">'+paras(consult(s))+'</div><button id="back" class="primary">Back to the scene</button>');

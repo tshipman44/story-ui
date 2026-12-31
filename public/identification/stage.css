@@ -19,3 +19,7 @@
 @media(prefers-reduced-motion:reduce){#pea.miss{animation:none}}
 /* Keep the final caption clear of Japp's nameplate. */
 [data-act=motor] .colophon{width:52%;right:3%;bottom:6%;top:auto}
+
+.can-leave #moves button:first-child{border-color:var(--deep)}
+.can-leave #moves button:first-child:before{display:none}
+.can-leave #moves button:first-child:after{content:'→';margin-left:auto;font-size:1.15em}
