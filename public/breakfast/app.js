@@ -83,7 +83,7 @@ function render(scroll=false){
  if(cup)rooms[0][4]=s.alive?[0,3]:[0];
  if(arrival||cup)showCompany(s);
  if(fourth)showStage(s);
- if(cup)showFloor(s);
+ if(!fourth)showLenses(s,picture);
  if(cup||fourth)warmSet(s);
  if($('set').dataset.src!==String(picture)){
   const room=document.createElement('div');room.className='room';room.style.backgroundImage='url(/'+picture+'.webp)';
@@ -92,11 +92,7 @@ function render(scroll=false){
  }
  $('place').textContent=fourth&&done&&s.outcome!=='return'?endTitle(s):place;
  document.querySelector('time').textContent=hour;
- if(breakfast)$('object').hidden=done;
  document.querySelector('.colophon').hidden=!done;
- if(!done&&breakfast){
-  $('art').innerHTML=prop(which);$('inspectName').textContent=(s.examined?'Revisit ':'Inspect ')+objects[which][0];
- }
  let out=$('passage');out.className=done?'end':s.aside?'incident':s.at>0?'cont':'';
  if(done)out.innerHTML='<h2>'+(fourth?endTitle(s):arrival?'At the lodge gates':cup?'A voice from above':s.alive?'The second egg':'An empty place')+'</h2>'+paras(ending(s));
  else if(s.aside)out.innerHTML='<q>'+html(s.aside.action)+'</q>'+paras(s.aside.text)+'<details><summary>Reread the scene</summary>'+paras(reading(s))+'</details>';
@@ -183,25 +179,6 @@ function hide(){$('modal').close();last=idle=Date.now()}
 $('modal').onclose=()=>{last=idle=Date.now()};
 $('modal').onclick=e=>{if(e.target===$('modal'))hide()};
 $('close').onclick=hide;
-if(breakfast)$('object').onclick=()=>{
- const s=state,which=rooms[s.at][4];if(!which)return;
- const [name,clue,title,front,action,back]=objects[which];
- let flipped=s.examined;
- const show=()=>{
-  pop(title,'<div class="flipper"><button class="piece" aria-label="'+html(flipped?'Look again':action)+'" >'+prop(which,flipped,'pop')+'</button></div><div class="prose" id="detail">'+paras(flipped?back:front)+'</div><button class="primary" id="turn">'+(flipped?'Look again':action)+'</button><button class="plain" id="return">Back to the scene</button>');
- };
- show();
- const turn=()=>{
-  flipped=!flipped;
-  const piece=document.querySelector('.piece');piece.classList.toggle('turned');piece.innerHTML=prop(which,flipped,'pop');
-  $('detail').innerHTML=paras(flipped?back:front);$('turn').textContent=flipped?'Look again':action;piece.setAttribute('aria-label',$('turn').textContent);
-  if(!s.examined){
-   note(s,clue);s.examined=true;s.history.push({at:s.at,action:action,text:back,inspection:true});
-   $('inspectName').textContent='Revisit '+name;save()
-  }
- };
- document.querySelector('.piece').onclick=$('turn').onclick=turn;$('return').onclick=hide;
-};
 function journal(){
  let records=state.history.slice();
  if(state.at<8)records.push({at:state.at,text:reading(state),main:true,action:''});
@@ -230,7 +207,7 @@ function restart(){
 }
 $('menuBtn').onclick=()=>{
  const premise=fourth?'You are Captain Hastings. An old friend has just asked to see the soles of your shoes.':cup?'You are Captain Hastings. Two sounds, a moment apart. What happened in Emily’s room before dawn?':arrival?'You are Captain Hastings, on leave from the Front. You’ve known the house since boyhood. How well do you know the people who live in it?':'You are Captain Hastings, a guest at Styles Court. Dorcas has counted seven letters. You have six.';
- const help=fourth?'Touch Poirot and the objects around him. When he asks for your account, you can show him an entry from your notebook.':cup?'Touch a face to get acquainted or a magnifying glass to examine an object. A tick means you’ve looked closely. Try typing a suspicion in private before you risk an accusation.':arrival?'Touch a portrait to get acquainted. The notebook keeps track of everyone you meet.':'Touch an object to examine it.';
+ const help=fourth?'Touch Poirot and the objects around him. When he asks for your account, you can show him an entry from your notebook.':cup?'Touch a face to get acquainted or a magnifying glass to examine an object. A tick means you’ve looked closely. Try typing a suspicion in private before you risk an accusation.':arrival?'Touch a portrait to meet someone. Use a magnifying glass to look closer. A tick marks discoveries in your notebook.':'Touch a magnifying glass to examine something. A tick marks a closer look. You can return to any marked object in the scene.';
  const one='<a class="plain toChapter" href="/">Chapter I · I Go to Styles</a>';
  const two='<a class="plain toChapter" href="/two-breakfasts/'+suffix+'">Chapter II · Two Breakfasts</a>';
  const three='<a class="plain toChapter" href="/broken-cup/'+suffix+'">Chapter III · The Broken Cup</a>';

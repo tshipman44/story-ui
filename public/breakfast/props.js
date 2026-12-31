@@ -38,3 +38,23 @@ function prop(kind,turned=false,ns="stage"){
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 200" aria-hidden="true">${defs}${p}</svg>`
 }
 
+
+const scenery={
+ landscape:['The picture','A little landscape hung over the mantelpiece. It was decidedly crooked.','Put it straight','“Thank you, sir,” said Dorcas, very civilly. As I turned away I heard her put it back.'],
+ desk:['The drawer','An excellent little desk. The key was in the lock.','Try the drawer','It slid out without the least difficulty. The lock, I found, was attached to the drawer and to nothing else.'],
+ mirror:['The looking-glass','I saw the desk reflected in the little glass. I could see the doorway too.','Stand at the desk','Anyone writing here would have ample warning of another person coming in. I had none of Mary, who was standing beside me.'],
+ teapot:['The teapot','There were two pots. I took the smaller to contain hot water.','Lift the lid','Tea, and exceedingly strong tea at that. “Mrs Inglethorp likes to be asked how she takes it,” said Dorcas. “She always takes it the same.”'],
+ lamps:['The wall lights','The lamps on the landing had all been lit. I looked for a switch.','Follow the lights','At the far end I found the switch. In getting back in the dark I discovered exactly which of the boards creaked.'],
+ clock:['The mantel clock','The library clock was very handsome. I set my watch by it.','Listen to the clock','After a minute’s attention I put my watch back to its original time.'],
+ shelves:['The books','A volume of the Encyclopaedia Britannica projected a little beyond its fellows.','Pull it out','I had hoped for a secret spring. I obtained, instead, a perfectly straightforward account of the manufacture of jam.']
+};
+const lensScenes=[
+ [['envelope',34,74,'prop'],['teapot',87,76]],
+ [['note',24,53,'prop'],['mirror',13,19]],
+ [['blotter',20,57,'prop'],['desk',25,29]],
+ [['ring',34,73,'prop'],['landscape',17,32]],
+ [['latch',82,56,'prop'],['lamps',21,23]],
+ [['summons',24,71,'prop'],['clock',50,34]],
+ [['coin',72,68,'prop'],['shelves',21,33]],
+ [['pair',35,71,'prop'],['teapot',87,76]]
+];

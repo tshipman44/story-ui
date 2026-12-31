@@ -12,54 +12,6 @@ const closeups={
  cup:['A spray of blue flowers. Between two petals the carpet glistened oddly.','Look between the fragments'],
  stain:['The spoon had a brown deposit in its bowl. There was a decided smell of chocolate.','Look under the spoon']
 };
-function markObjects(s){
- for(const b of document.querySelectorAll('[data-find]')){
-  const k=b.dataset.find,seen=knows(s,k);
-  b.dataset.seen=String(seen);
-  b.setAttribute('aria-label',(seen?'Revisit ':'Inspect ')+finds[k][0].replace(/^The /,'the ').replace(/^My /,'my '));
-  b.querySelector('.seal').innerHTML=seen?'<svg class="icon" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>':'<svg class="icon"><use href="#lens"/></svg>';
- }
-}
-function showFloor(s){
- const active=s.at===2||s.at===3,company=$('company');
- $('floor').hidden=$('hint').hidden=!active;
- $('scene').classList.toggle('investigate',active);
- const k=nearby[s.at];
- if(k&&!company.querySelector('[data-find]')){
-  const b=document.createElement('button');
-  b.className='keepsake';b.dataset.find=k;
-  b.innerHTML='<span class="miniature" style="background-position:'+details[k][1]+'"></span><span class="signature">'+details[k][0]+'</span>';
-  company.append(b);
- }
- for(const b of document.querySelectorAll('[data-find]')){
-  if(!b.querySelector('.seal'))b.insertAdjacentHTML('beforeend','<span aria-hidden="true" class="seal"></span>');
-  b.onclick=()=>inspectObject(b.dataset.find);
- }
- markObjects(s);
-}
-function inspectObject(k){
- const [name,detail]=finds[k],item=details[k];
- const [first,action]=item?item.slice(2):closeups[k];
- let close=knows(state,k);
- const image=item?'<div class="detailArt"><div class="miniature" style="background-position:'+item[1]+'"></div></div>':'<div class="study" data-object="'+k+'"><div></div></div>';
- pop(name,image+'<div class="prose" id="detail"></div><button id="turn" class="primary"></button><button id="back" class="plain">Back to the scene</button>');
- const display=()=>{
-   document.querySelector('.study,.detailArt').classList.toggle('near',close);
-   $('detail').innerHTML=paras(close?detail:first);
-   $('turn').textContent=close?'Look again':action;
- };
- display();
- $('turn').onclick=()=>{
-  close=!close;
-  if(close&&!knows(state,k)){
-   note(state,k);state.history.push({at:state.at,action,text:detail,inspection:true});save();
-   markObjects(state);
-   if(k==='boot')options(state).forEach((label,i)=>$('moves').children[i].textContent=label);
-  }
-  display();
- };
- $('back').onclick=hide;
-}
 function showReaction(s,out){
  const kind=s.aside?.topic;
  if(kind==='charge'||kind==='hunch'||kind==='retract'){
@@ -82,3 +34,20 @@ function privateNotes(s){
  if(s.clues.length)content+='<h3 class="cap">Observations</h3>';
  return content;
 }
+
+const scenery={
+ chair:['The armchair','A chair had been pulled up to the table at an odd angle.','Sit down','One could see the stairs reflected in the glass of the picture. I had been wondering how John knew the instant Lawrence came down.'],
+ light:['The nearest lamp','The landing was quite brilliantly lit. Lawrence said that at dawn he could see very little.','Shade the light','I stood with my back to the light. My own shadow fell across the threshold and a good six feet into the room.'],
+ books:['The books','A little pile of books stood where I proposed to put my cup.','Lift the top book','Under it I found yesterday’s paper, still folded at the cricket. I had been prepared to swear I had read it in bed.'],
+ chimney:['The fireplace','A neat little pyramid of coal lay in the grate.','Look for burnt paper','I got down on my knees and looked up the chimney. John waited until I was quite black to tell me the fire had not been lit since April.']
+};
+// Keep the carpet at its original scale. Its three targets live on the floor.
+const lensScenes=[
+ [[nearby[0],83,65,'loose'],['chair',13,59]],
+ [[nearby[1],81,57],['light',21,20]],
+ [],[],
+ [[nearby[4],79,67,'loose'],['light',21,20]],
+ [[nearby[5],71,62,'loose'],['books',50,71]],
+ [[nearby[6],71,62,'loose'],['books',50,71]],
+ [[nearby[7],22,59,'loose'],['chimney',53,61]]
+];

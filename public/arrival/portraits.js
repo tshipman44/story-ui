@@ -24,6 +24,7 @@ function meet(i,fromBook){
  const memo='face'+i;
  pop(name,'<div class="visit">'+portrait(i)+'<div class="cap">'+role+'</div><div class="prose">'+paras(about)+'</div></div><button class="primary" id="closer">'+detail+' &nbsp; →</button><div id="memo" hidden></div><button id="back" class="plain">'+(fromBook?'Back to my notebook':'Back to the scene')+'</button>');
  $('closer').onclick=()=>{
+   if(arrival){inspectLens(memo,fromBook);return}
    $('memo').innerHTML='<h3>'+detail+'</h3>'+paras(back);
    $('memo').hidden=false;$('closer').hidden=true;
    if(!state.clues.includes(memo)){

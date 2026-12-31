@@ -1,0 +1,80 @@
+/* A stable 3:2 field keeps the lens attached to the art on any display. */
+#scene.mounted{container-type:size;background:#311d11}
+.mounted .room{filter:blur(13px) brightness(.47);inset:-18px;animation:none}
+#scene.mounted .title{top:5%;width:100%;left:0;pointer-events:none;z-index:2}
+#scene.mounted h1{font-size:min(8.6cqw,6.5cqh);padding:5px 0;max-width:none}
+.mounted .title>svg{display:none}
+#tableau{position:absolute;top:50%;left:50%;width:min(100cqw,95cqh);aspect-ratio:3/2;transform:translate(-50%,-50%);background:center/cover;box-shadow:0 7px 34px #160b066b}
+#tableau:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#2d160d12,transparent 31%,transparent 67%,#25130652)}
+#scene.mounted #company{z-index:3;bottom:6%;inset-inline:2%;gap:clamp(8px,3cqw,25px);pointer-events:none}
+#scene.mounted #company .portrait{flex:0 1 auto;pointer-events:auto}
+#scene.mounted #company .likeness{width:min(21cqw,19cqh,166px)}
+#scene.mounted #company:has(> :nth-child(3)) .likeness{width:min(17cqw,16cqh,146px)}
+#scene.mounted #company .signature{font-size:clamp(.78rem,2.4cqw,1.3rem);padding:3px 9px}
+#scene.mounted #company:has(> :nth-child(3)) .signature{font-size:clamp(.68rem,2.12cqw,1.09rem);padding-inline:4px}
+body[data-chapter=arrival] .portrait .signature:after{content:' ›';color:#86522f}
+body[data-chapter=breakfast] #tableau{top:55%;width:min(100cqw,105cqh)}
+#tableau button{position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);min-width:44px;min-height:44px;border-radius:7px;cursor:zoom-in}
+#tableau .spot{width:16%;aspect-ratio:1}
+#tableau .loose{width:clamp(44px,15%,99px);aspect-ratio:1}
+.loose .miniature{position:absolute;inset:0;border-radius:6px;outline:1px solid #f9dca3;border:1px solid #684127;box-shadow:0 3px 7px #17070199;transform:rotate(4deg)}
+.loose:nth-child(even) .miniature{transform:rotate(-4deg)}
+body[data-chapter=arrival] .miniature{display:block;background:url(/arrival/keepsakes.webp) 0 0/300% 300%;aspect-ratio:1}
+#tableau .prop{width:24%;aspect-ratio:1.8}
+#tableau #art{width:100%;transform:rotate(-7deg);filter:drop-shadow(1px 4px 3px #301807a6)}
+#tableau .prop:is(:hover,:focus-visible) #art{transform:rotate(-3deg) translateY(-3px)}
+#tableau [data-find=coin],#tableau [data-find=ring]{width:19%}
+#tableau [data-find=latch] #art{transform:rotate(-2deg)}
+#tableau button:focus-visible,#floor button:focus-visible{outline:2px solid #ffe5ad;outline-offset:3px}
+.seal{position:absolute;display:grid;place-items:center;right:0;bottom:5%;width:clamp(24px,4.4cqw,36px);aspect-ratio:1;border-radius:50%;background:linear-gradient(140deg,#fff4d6,#e4bd77);color:#392110;border:1px solid #6d4624;box-shadow:0 2px 6px #2d170c8a,0 0 0 1px #f1d29c;pointer-events:auto;transition:transform .18s}
+.seal:after{content:"";position:absolute;inset:-11px;border-radius:50%}
+.seal .icon{width:65%;height:65%;stroke-width:2.1}
+[data-find]:is(:hover,:focus-visible) .seal{transform:scale(1.14)}
+[data-seen=true] .seal{background:var(--deep);color:#ffe3ae}
+.loose .seal{bottom:-13%;right:-14%}
+.prop .seal{right:-5%;bottom:-14%}
+#tableau [data-find=face6] .seal,#tableau [data-find=books] .seal{bottom:26%;right:auto;left:0}
+#tableau [data-find=desk] .seal{bottom:18%;right:49%}
+#tableau [data-find=face8] .seal{right:auto;left:0}
+.detailArt,.field{margin:0 auto 16px;overflow:hidden;border-radius:6px;box-shadow:0 2px 8px #311a1036}
+.detailArt{width:min(100%,35svh,300px)}
+.field{aspect-ratio:1.5}
+#focusPhoto{width:100%;height:100%;background:center/cover;transform-origin:var(--fx) var(--fy);translate:clamp(-14%,50% - var(--fx),14%) clamp(-14%,50% - var(--fy),14%);transform:scale(2.15)}
+.detailArt .miniature,#focusPhoto{transition:transform .54s steps(7)}
+.detailArt.near .miniature{transform:scale(1.31)}
+.field.near #focusPhoto{transform:scale(3.45)}
+@media(max-width:900px){
+ #scene.mounted{height:clamp(278px,95vw, min(460px,56svh))}
+ #scene.mounted .title{top:4%}
+ #scene.mounted .eyebrow{font-size:.63rem}
+ #scene.mounted h1{font-size:clamp(1.33rem,6.85cqh,2.1rem);padding:1px 0}
+ #scene.mounted .border{inset:8px}
+ #tableau{width:min(100cqw,101cqh);top:51%}
+ body[data-chapter=breakfast] #scene.mounted{height:clamp(253px,80vw, min(410px,51svh))}
+ body[data-chapter=breakfast] #tableau{width:min(100cqw,114cqh);top:56%}
+ #scene.mounted #company{bottom:5.5%;gap:2.3cqw}
+ #scene.mounted #company .signature{padding:2px 6px;max-width:43cqw}
+ #scene.mounted #company:has(> :nth-child(3)) .signature{font-size:clamp(.65rem,2.8cqw,1rem);max-width:30cqw;white-space:normal}
+ .seal{width:23px}
+}
+@media(max-height:530px){
+ #scene.mounted,body[data-chapter=breakfast] #scene.mounted{height:250px}
+ #scene.mounted .title{top:4%}
+ #scene.mounted .eyebrow{font-size:.6rem}
+ #scene.mounted h1{font-size:1.15rem;padding:1px 0}
+ #scene.mounted #company .signature{font-size:.72rem}
+ #scene.mounted #company .likeness{width:44px}
+}
+@media(prefers-reduced-motion:reduce){.seal,.detailArt .miniature,#focusPhoto{transition:none}}
+
+/* The ticket can be turned over before Hastings questions John. */
+.ticketFlip{position:relative;width:min(100%,35svh,300px);margin:0 auto 16px;aspect-ratio:1;transform-style:preserve-3d;transition:transform .55s steps(8);container-type:inline-size}
+.ticketFlip.near{transform:rotateY(180deg)}
+.ticketFlip>*{position:absolute;inset:0;backface-visibility:hidden;border-radius:6px;box-shadow:0 2px 8px #311a1036}
+.ticketFlip .reverse{transform:rotateY(180deg);background:#3a271f url(grain.svg);display:flex;align-items:center;justify-content:center;isolation:isolate}
+.reverse:before{content:"";position:absolute;inset:20% 5%;background:radial-gradient(circle at 8% 51%,#382820 3%,transparent 3.6%),url(grain.svg),linear-gradient(100deg,#c58446,#f9cc8e 40%,#e6a15b);transform:rotate(-9deg);border-radius:7px;box-shadow:1px 4px 8px #100803;z-index:-1}
+.fare,.sums{color:#513721;font:italic 5.9cqw/1.37 Lora,serif;transform:rotate(-9deg)}
+.fare{margin:0 4% 10% 9%}
+.sums{margin-bottom:6%;text-align:right;font-variant-numeric:tabular-nums}
+.sums hr{margin:0;border:0;border-bottom:1px solid #574330;transform:rotate(-2deg)}
+@media(prefers-reduced-motion:reduce){.ticketFlip{transition:none}}
