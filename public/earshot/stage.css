@@ -1,0 +1,50 @@
+#scene .room,#stage{background-size:cover;background-position:center}
+#puppet{background-image:url(/grey-cells/poirot.webp)}
+#scene[data-act=portrait] #stage,#scene[data-act=portrait] .room{background-size:200% 200%}
+#scene[data-act=portrait] #actor{inset:0 34% 0 32%;width:auto;height:100%;aspect-ratio:auto}
+#scene[data-act=hall] .colophon{display:none}
+#house{justify-content:center;min-width:44px}
+#house svg{width:36px;color:var(--gold)}
+#house:hover svg{color:#fff6de}
+#modal:has(.model){width:min(94vw,690px)}
+#modal:has(.model) .sheet{padding:clamp(14px,4vw,24px)}
+#modal:has(.model) .bar{margin-bottom:12px;padding-bottom:7px}
+.model{background:url(house.webp) center/100% 100%;aspect-ratio:3;display:flex;border-radius:6px 6px 0 0;margin-bottom:42px;box-shadow:0 2px 7px #30140752}
+#body .model .wing{width:auto;margin:0;min-width:0;flex:1;position:relative;isolation:isolate}
+#body .model .wing span{position:absolute;top:100%;left:0;right:0;line-height:33px;font-size:clamp(.76rem,3.4vw,.95rem);background:#ebdfc7}
+#body .model .wing[aria-pressed=true] span{background:var(--deep);color:var(--cream)}
+#body .model .wing:before{content:"";position:absolute;inset:0;background:#28150470}
+#body .model .wing[aria-pressed=true]:before,#body .model .wing:hover:before{background:none;box-shadow:inset 0 0 0 2px #ffdea2}
+#body .model .wing:focus-visible{z-index:1;outline-offset:0}
+.miniature{height:clamp(120px,26svh,290px);max-width:min(100%,49svh);margin:auto;background:url(house.webp) 0% 83%/400% auto no-repeat;transition:background-position .42s ease;border:1px solid #a07138;border-radius:5px;box-shadow:0 1px 5px #381e125c}
+#roomNotes h3{font:1.34rem Display,serif;color:var(--rust);margin:10px 0 5px}
+#body #roomNotes p{font-size:1rem;line-height:1.38;margin:4px 0}
+@media(max-width:900px){
+ #house{position:absolute;left:calc(50% - 22px)}
+ #house span{display:none}
+ nav{gap:8px}#menuBtn{padding-left:8px}
+ #notes{gap:6px}
+ #stage{top:55%;width:min(100cqw,101cqh)}
+ #scene .title svg{display:none}
+}
+@media(max-width:374px){
+ header{padding-inline:12px}
+ .brand{gap:7px}
+ #house{left:calc(47% - 22px)}
+ #notes{gap:4px;font-size:.82rem}
+ nav{gap:4px}
+}
+@media(max-height:570px){
+ #scene .title{width:100%;top:3%}
+ .miniature{display:none}
+}
+@media(max-width:900px){
+ #familyTitle{display:none}
+ #scene{height:clamp(248px,79vw,min(420px,46svh))}
+ #stage{top:55.5%;width:min(100cqw,102cqh)}
+ #scene .title{top:3%}
+ #scene h1{font-size:clamp(1.2rem,6.8cqh,2.2rem)}
+ #passage>p:first-child:first-letter{float:none;font:inherit;padding:0;color:inherit}
+ #passage p+p{margin-top:.44em}
+}
+@media(max-width:340px){#notes .icon{display:none}}

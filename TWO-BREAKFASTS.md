@@ -49,3 +49,11 @@ Continue from a successful Chapter VI or open `/five-minutes/` directly. Earlier
 The drawing room is one 3:1 miniature. Swipe or drag, use the arrows, or tab to a character. Reading, inspecting, and consulting Poirot cannot weaken the case. Japp’s decision depends on the Chapter VI investigation, verifiable testimony, and interruptions. The chapter records the decision in `arrest` (delay, question, arrest), a breach of confidence in `disclosed`, the hidden inference and reactions in the notebook, and any departure from the corridor post in `strayed`. Gemini may improvise an aside only. The corridor stays local.
 
 Run `node --test tests/*.test.js` for the reader, story and aside tests.
+
+## Chapter VIII · Within Earshot
+
+Continue from Five Minutes or open `/earshot/` directly. The linked chapter follows all three police decisions. It retains the experiment, Emily’s timeline, the handling of earlier confidences and the cumulative warning count. The arrest route remains playable.
+
+The house icon beside Notebook opens the upper floor. Choose a room to see its illustration and current testimony. Inspecting and returning never moves the interview. The room definitions in `public/earshot/house.js` supply labels, crop centres, observations and notebook keys for reuse in later chapters. The interviews and private debrief are local. Gemini can only colour unfamiliar interruptions.
+
+Run `node --test tests/*.test.js` to include the VIII routes, carry-over, optional actions, restart and aside checks.
