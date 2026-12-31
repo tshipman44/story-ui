@@ -64,6 +64,18 @@ function promptLead(){
    b.classList.toggle('strong',lv>=2 && (lv===3||(!breakfast||[4,7].includes(s.at))||!i));
  });
 }
+// Prepare the next set while the reader finishes the current scene.
+function warmSet(s){
+ if(navigator.connection?.saveData||navigator.connection?.effectiveType?.includes('2g'))return;
+ const files=cup&&s.at>=7?['window','poirot']:fourth&&s.at===1?['room']:[];
+ for(const file of files){
+  const href='/grey-cells/'+file+'.webp';
+  if(document.head.querySelector('link[href="'+href+'"]'))continue;
+  const hint=document.createElement('link');
+  hint.rel='prefetch';hint.as='image';hint.fetchPriority='low';hint.href=href;
+  document.head.append(hint);
+ }
+}
 function render(scroll=false){
  const s=state,done=s.at===8;
  const [name,place,hour,img,which]=rooms[s.at];
@@ -72,6 +84,7 @@ function render(scroll=false){
  if(arrival||cup)showCompany(s);
  if(fourth)showStage(s);
  if(cup)showFloor(s);
+ if(cup||fourth)warmSet(s);
  if($('set').dataset.src!==String(picture)){
   const room=document.createElement('div');room.className='room';room.style.backgroundImage='url(/'+picture+'.webp)';
   $('set').dataset.src=picture;$('set').appendChild(room);

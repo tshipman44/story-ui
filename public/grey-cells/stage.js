@@ -14,11 +14,21 @@ function expose(i){
  pose=i;
  $('puppet').style.backgroundPosition=(i%4*100/3)+'% '+(Math.floor(i/4)*50)+'%';
 }
-function perform(name){
+// Start the gesture when its first exposure can actually be seen. Never
+// block reading, or play a stale gesture if the player moves on meanwhile.
+const puppetSheet=new Image();
+puppetSheet.src='/grey-cells/poirot.webp';
+let cueId=0;
+const sheetReady=puppetSheet.decode?.().catch(()=>{});
+async function perform(name){
+ const id=++cueId;
  clearTimeout(cueTimer);clearTimeout(restTimer);
  const strip=poses[name]||poses.listen,settle=strip[strip.length-1];
  let i=0;
  if(reduced()){expose(settle);return}
+ expose(strip[0]);
+ await sheetReady;
+ if(id!==cueId||$('stage').hidden)return;
  function next(){
   const f=strip[i++];expose(f);
   if(i<strip.length)cueTimer=setTimeout(next,f===1?110:f===9?310:f===11?850:f===8?370:220);
@@ -117,7 +127,7 @@ function showStage(s){
  $('arrival').onclick=()=>{pop('Alfred Inglethorp','<div class="portraitStill alfred"></div><div class="prose">'+paras('His hat was in his hand. I should have said, seeing him at a distance, that he had just taken it off. A little ring of moisture had formed on the brim where his fingers held it.')+'</div><button id="back" class="primary">Back to the gates</button>');$('back').onclick=hide};
  if(done){
   clearTimeout(cueTimer);clearTimeout(restTimer);
-  stageToken='';return;
+  cueId++;stageToken='';return;
  }
  $('actor').onclick=$('who').onclick=meetFriend;
  const token=s.at+'-'+s.history.length;

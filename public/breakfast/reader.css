@@ -1,6 +1,6 @@
-@font-face{font-family:Lora;src:url(fonts/Lora_400Regular.woff)}@font-face{font-family:Lora;src:url(fonts/Lora_400Regular_Italic.woff);font-style:italic}
-@font-face{font-family:Display;src:url(fonts/PlayfairDisplay_400Regular.woff)}@font-face{font-family:Display;src:url(fonts/PlayfairDisplay_400Regular_Italic.woff);font-style:italic}
-@font-face{font-family:Sans;src:url(fonts/DMSans_400Regular.woff)}@font-face{font-family:Sans;src:url(fonts/DMSans_700Bold.woff);font-weight:700}
+@font-face{font-display:swap;font-family:Lora;src:url(fonts/Lora_400Regular.woff)}@font-face{font-display:swap;font-family:Lora;src:url(fonts/Lora_400Regular_Italic.woff);font-style:italic}
+@font-face{font-display:swap;font-family:Display;src:url(fonts/PlayfairDisplay_400Regular.woff)}@font-face{font-display:swap;font-family:Display;src:url(fonts/PlayfairDisplay_400Regular_Italic.woff);font-style:italic}
+@font-face{font-display:swap;font-family:Sans;src:url(fonts/DMSans_400Regular.woff)}@font-face{font-display:swap;font-family:Sans;src:url(fonts/DMSans_700Bold.woff);font-weight:700}
 :root{--cream:#fbf4e4;--deep:#123a32;--rust:#8d3528;--gold:#e9c688;--ink:#2c2b21;--line:#b7a381;--head:74px;--pad:clamp(25px,5vw,105px)}
 *{box-sizing:border-box}
 body{margin:0;background:#faf3e4;color:var(--ink);font-family:Sans,sans-serif;-webkit-font-smoothing:antialiased}

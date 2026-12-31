@@ -83,3 +83,36 @@ test('the server supplies only scene and action for an improvised aside',async t
  line='Poirot accused John.';assert.equal(await handler(req,res),204);
  line='Poirot admitted the murder.';assert.equal(await handler(req,res),204);
 });
+
+test('a slow sheet waits for decoding and only the newest gesture plays',async()=>{
+ let ready,motion=true;
+ const decoded=new Promise(resolve=>{ready=resolve});
+ const puppet={style:{}},timers=[];
+ const perform=vm.runInNewContext(read('grey-cells/stage.js')+';perform',{
+  Image:class {decode(){return decoded}},
+  matchMedia:()=>({matches:!motion}),$:id=>id==='puppet'?puppet:{hidden:false},
+  clearTimeout(){},setTimeout:f=>timers.push(f)
+ });
+ const hello=perform('welcome');
+ assert.equal(puppet.style.backgroundPosition,'0% 0%');
+ const next=perform('reply');
+ assert.equal(timers.length,0);
+ ready();await Promise.all([hello,next]);
+ assert.equal(timers.length,1);assert.equal(puppet.style.backgroundPosition,'100% 0%');
+ timers.shift()();assert.equal(puppet.style.backgroundPosition,'0% 0%');
+ motion=false;await perform('welcome');
+ assert.equal(puppet.style.backgroundPosition,'100% 0%');
+});
+test('the transition prepares the next set just once and respects data saver',()=>{
+ const files=[],connection={saveData:false};
+ const warm=(cup)=>vm.runInNewContext(reader.slice(reader.indexOf('function warmSet'),reader.indexOf('function render('))+';warmSet',{
+  cup,fourth:!cup,navigator:{connection},document:{head:{
+   querySelector:query=>files.some(file=>query.includes(file)),append:link=>files.push(link.href)
+  },createElement:()=>({})}
+ });
+ const before=warm(true),after=warm(false);
+ before({at:6});after({at:0});assert.deepEqual(files,[]);
+ connection.saveData=true;before({at:7});assert.deepEqual(files,[]);
+ connection.saveData=false;before({at:7});before({at:8});after({at:1});
+ assert.deepEqual(files,['/grey-cells/window.webp','/grey-cells/poirot.webp','/grey-cells/room.webp']);
+});
