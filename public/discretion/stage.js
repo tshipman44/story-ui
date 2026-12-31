@@ -70,7 +70,7 @@ function profile(john){
  const s=state;
  const lines=john?['He had ink on his fingers and a pen in his hand. Neither appeared to be of the least use to him.',s.confided?'He had told me something he could not bring himself to tell his wife.':'I had known John for years. He had never yet addressed me as “Captain” except when thoroughly annoyed.']:
  ['It was difficult to say which of us had been waiting for the other.',s.alive?'The question about the medicine had cost him an effort.':'A tear had lodged inside the little gold rim of his spectacles.',
- 'His account of the night came out in one piece. He gave me Denby’s address twice.','He seemed particularly anxious to spare the lady the least inconvenience.',
+ 'His account of the night came out in one piece. He gave me Denby’s address twice.','He was standing between me and the door. There was ample room elsewhere.',
  'He had turned towards me. His attention, however, appeared to be elsewhere.','He courteously offered us the use of a room which had been John’s since boyhood.','He was making a very thorough study of the view.'];
  const line=john?lines[s.at>=6?1:0]:lines[s.at];
  pop(john?'John Cavendish':'Alfred Inglethorp','<span class="portrait visit '+(john?'john':'alfred')+'"></span><div class="prose">'+paras(line)+'</div><button id="back" class="primary">Back to the interview</button>');

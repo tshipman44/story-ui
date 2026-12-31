@@ -98,3 +98,31 @@ test('a late bluff adds evidence without rewriting the interview above it',()=>{
  act(s,'Both girls saw you by the cart');
  assert.ok(s.clues.includes('cart'));assert.equal(reading(s),before);
 });
+test('sending for John leaves room for Alfred to volunteer his story before the door opens',()=>{
+ for(const request of [1,'Ask Alfred to send in John','Send for John','Please fetch Mr Cavendish','Can I speak with John?','Thank him and ask him to send John in.']){
+  const s=play(0,0);
+  assert.match(reading(s),/signature on some telegrams/);
+  assert.match(options(s)[1],/send John in/);
+  act(s,request);assert.equal(s.at,3);assert.ok(s.sentForJohn,request);
+  assert.match(reading(s),/I had never heard of it[^]*There was a knock/);
+  assert.doesNotMatch(reading(s),/Did anybody see you/);
+  const resumed=JSON.parse(JSON.stringify(s));
+  act(resumed,request===1?0:'Let John in');
+  assert.equal(resumed.at,4);assert.match(reading(resumed),/I opened the door.*\n“You wanted me, Hastings/);
+  assert.ok(resumed.clues.includes('walk'));assert.ok(!resumed.clues.includes('cart'));
+  act(resumed,1);act(resumed,0);act(resumed,0);
+  assert.ok(resumed.confided);
+ }
+});
+test('pressing Alfred and waiting for John both support the bluff and a typed follow-up',()=>{
+ for(const request of [0,1,'Ask him to take me through yesterday, backwards.']){
+  const s=play(0,0,request);
+  if(request!==1)assert.match(reading(s),/Did anybody see you[^]*knock[^]*called John/);
+  if(typeof request==='string')assert.match(reading(s),/went backwards/);
+  const bluff=JSON.parse(JSON.stringify(s));act(bluff,1);
+  assert.match(reading(bluff),/I had invented both girls/);
+  assert.ok(bluff.clues.includes('cart'));
+  act(s,'You said we');assert.match(reading(s),/There was a lady with me/);
+  assert.match(reading(s),/John came in.*telegrams/);
+ }
+});

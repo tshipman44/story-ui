@@ -16,10 +16,10 @@ const evidence={
  roses:['A pink rose','A loop of green wool on a thorn. The colour of half the cardigans in Essex.'],
  post:['The post','A letter addressed to Mrs Inglethorp in her husband’s hand. Dorcas said he wrote to her even when he was away for a single night.'],
  clock:['The hall clock','The hands stood at ten to two. A little ticket from the clockmaker asked us to leave them there.'],
- ink:['A blot of ink','John tried the pen on his thumb before offering it to me. The stain was blue.'],
+ ink:['A blot of ink','I tried the pen on my thumb. It left a handsome blue stain.'],
  glove:['A green glove','Two initials in black cotton. E. H. Evie had left one of her gloves behind.'],
  absence:['Last night','Alfred says a meeting detained him. He spent the night with a friend, Denby, in the village.'],
- walk:['Yesterday at six','Alfred walked towards Abbey Farm with someone whose name he would not give.'],
+ walk:['Yesterday at six','Alfred said “we” when he described standing aside for the milk cart on the Abbey Farm road.'],
  cart:['The milk cart','Alfred put a third girl on the far side of the milk cart. He could describe exactly who was there.'],
  glance:['A look','When John came in, Alfred broke off stroking his beard. He was watching John, not me.'],
  diversion:['The name','John said he had asked Alfred to leave Mrs Raikes out of it. Alfred knew precisely what John would do if he brought her up.'],
@@ -45,8 +45,8 @@ function options(s){
  return [
   [s.alive?'“Your wife is safe, Mr Inglethorp.”':'“I’m very sorry. Emily died this morning.”',s.alive?'Explain what Wilkins did.':'Take his arm and tell him quietly.'],
   ['Offer him my handkerchief.','Give him time to speak.'],
-  ['“And before the meeting?”','Ask him to take me through yesterday, backwards.'],
-  s.early?['“And the lady with you?”','Make a note of the third girl.']:['“You said ‘we’.”','“The two girls by the cart saw you.”'],
+  ['“And before the meeting?”','Thank him and ask him to send John in.'],
+  s.early?['“And the lady with you?”','Make a note of the third girl.']:[s.sentForJohn?'Let John in without comment.':'“You said ‘we’.”','“The two girls by the cart saw you.”'],
   ['Let Alfred finish.','Ask John to stay.'],
   ['Ask for a word with John alone.','Ask John in front of Alfred.'],
   [s.prior.gate?'“She smiled at you before you raised your hat.”':'“I suppose she comes by the big gate.”',s.prior.debt?'“Was it a question of money, John?”':'“Had she lent you money?”'],
@@ -64,11 +64,14 @@ function reading(s){
   (t[0]?'I felt the weight of him come quite suddenly upon my arm.':'He said “Thank you” with great politeness.')+'\n“Who was with her?”\n“I was.”\n“Oh, I am glad,” he said. “She liked you, you know.”')+
   '\nHe felt for a handkerchief in each of his pockets in turn. Then he began again with the first.';
  case 2:return (s.kind===2?'He folded my handkerchief into a square, then a smaller square. “She always did them in triangles,” he said.':t[1]?'We walked up to the house at his pace.':'He accepted my handkerchief. “You shall have it back on Thursday.” I have seldom been so nearly undone by a commonplace remark.')+
-  '\nIn the hall he gave me an excellent account of his night. An estate meeting, a missed lift, a bed at a friend’s house. “Denby will tell you to the minute.”\nIt seemed ungrateful to ask for any more of his day.';
- case 3:return (t[2]?'He went backwards at a great pace until he got to six.':'At the mention of the hour before the meeting, he turned the handle of the morning-room door twice.')+
-  '\n“At six I was on the Abbey Farm road. We had to stand aside for the milk cart.”\nHe invited me to sit down.\n“Did anybody see you?”\n“Not a soul, Captain Hastings.”';
- case 4:return (s.early?(t[3]?'I underlined “third”. He was by now exceedingly interested in the carpet.':'“I should prefer to leave the lady’s name out of this.”'):t[3]?'“The third was on the other side of the cart. I doubt whether she could have seen—”\nHe broke off. I had invented both girls.':'“Yes. There was a lady with me. If you will allow me to leave it at that.”')+
-  '\nJohn came in for a pen.\n“There is no occasion,” Alfred said, “to bring Mrs Raikes into this.”\nJohn dropped the pen. It had never been suggested that there was.';
+  '\nIn the hall he gave me an excellent account of his night. An estate meeting, a missed lift, a bed at a friend’s house. “Denby will tell you to the minute.”\nJohn had sent word that he needed Alfred’s signature on some telegrams. It seemed ungrateful to ask for any more of the man’s time.';
+ case 3:
+  if(s.sentForJohn)return '“John! Bring those wires into the morning room, will you? Captain Hastings wants you.”\nAlfred held the door for me. Then, rather to my surprise, he shut it.\n“I’d be obliged if you said nothing to John about the milk cart.”\nI could have promised this with a clear conscience. I had never heard of it.\n“On the Abbey Farm road, at six yesterday. We stood aside to let it pass. Not a soul saw us.”\nThere was a knock.';
+  return (s.backwards||t[2]?'He went backwards at a great pace until he got to six.':'At the mention of the hour before the meeting, he turned the handle of the morning-room door twice.')+
+   '\n“At six I was on the Abbey Farm road. We had to stand aside for the milk cart.”\n“Did anybody see you?”\n“Not a soul, Captain Hastings.”\nThere was a knock. “Alfred? I’ve got those wires for you,” called John.';
+ case 4:return (s.openedDoor?'I opened the door. Alfred appeared to find my silence a little trying.\n':s.early?(t[3]?'I underlined “third”. He was by now exceedingly interested in the carpet.\n':'“I should prefer to leave the lady’s name out of this.”\n'):t[3]?'“The third was on the other side of the cart. I doubt whether she could have seen—”\nHe broke off. I had invented both girls.\n':'“Yes. There was a lady with me. If you will allow me to leave it at that.”\n')+
+  (s.sentForJohn?'“You wanted me, Hastings?” John came in with the telegrams.':'John came in and spread the telegrams on the desk.')+
+  '\nAs John dipped the pen, Alfred said, “There is no occasion to bring Mrs Raikes into this.”\nJohn dropped the pen. It had never been suggested that there was.';
  case 5:return (t[4]?'“Stay a minute, John.” He shut the door, with himself on the wrong side of it. I fetched him back.':'“It is a very small village,” Alfred went on. “I believe John will bear me out.”')+
   (knows(s,'diversion')?'\nJohn looked at me appealingly.':s.prior.gate?'\nI remembered the smile the farmer’s wife had given John at the gate.':'\nJohn had picked up the pen by the nib.')+
   (!s.counts.lure&&t[4]===0?'\n“As for his debts,” Alfred added, “you had much better ask John.”':'')+
@@ -97,8 +100,8 @@ function ending(s){
 const pulls=[
  ['Alfred held out his hand.','He was still waiting.','I must tell him about Emily.'],
  ['He felt in his pocket.','A motor sounded behind us.','Offer a handkerchief or give him a moment.'],
- ['He took out his watch.','“Was there another hour, Captain?”','I could ask about the hours before the meeting.'],
- ['He drew out a chair.','“You were going to ask me something?”','Try his wording, or try a bluff.'],
+ ['He took out his watch.','John was waiting for an answer.','One more question, or shall I send for John?'],
+ ['The knock came again.','John was still outside.','I could let him in, or try a bluff.'],
  ['John bent down.','He had a hand on the door.','Who should I hear out?'],
  ['John cleared his throat.','“Hastings, do you want me to stay?”','Shall we speak privately?'],
  ['John turned to the window.','Footsteps sounded on the stairs.','One question more for John.'],
@@ -114,13 +117,14 @@ const clean=x=>x.toLowerCase().replace(/[’‘]/g,"'").replace(/[“”".!?]/g,
 const paths=[
  [/emily|wife|died|dead|death|sorry|news|safe|alive|survived/,/arm|quietly|gently|softly|wilkins|bottle|doctor/],
  [/handkerchief|hanky|hankie|tissue/,/wait|time|silence|space|moment|quiet/],
- [/before|meeting|evening|six|where|alibi/,/backward\w*|reverse|yesterday|start at the end/],
+ [/before|meeting|evening|six|where|alibi/,/send for him|send him in/],
  [/we|us|lady|her name|who|whom|companion|alone/,/milkmaids?|the girls|witnesses/],
  [/listen|finish|continue|go on|alfred first/,/john|stay|fetch|pen/],
  [/private\w*|alone|dismiss alfred|ask alfred to leave|just john|outside/,/together|both|public\w*|front of|here/],
  [/gate|smile\w*|thursday\w*|raikes|meeting|affair|liaison|lover|mary|relationship/,/money|loan|borrow\w*|debt\w*|lent/],
  [/keep|quiet|time|six|discre\w*|omit|leave out|only|confidence|protect|nothing/,/write it all|confession|suspicions?|everything|include|tell mary|record it|put it/]
 ];
+const opensDoor=q=>/\b(open (?:the )?door|come in|let (?:him|john) in|admit john|invite john|call john in|send john in|say nothing|without comment)\b/.test(q);
 function intent(s,raw){
  const a=s.at,q=clean(raw);
  if(!q||a>=8)return {};
@@ -155,7 +159,11 @@ function intent(s,raw){
  if(a<4&&/\b(raikes|farmers? wife|affair|scandal)\b/.test(q))return topic('gossip');
  if(/\b(blink|cry\w*|tears?|weep\w*|console|comfort|hug)\b/.test(q))return topic('comfort');
  if(a===0&&/arm|quietly|softly|gently|wilkins|doctor/.test(q))return {choice:1};
- if(a===2&&/backward|reverse/.test(q))return {choice:1};
+ if(a===2){
+  if(/\b(send|fetch|call|summon|bring|get|ask for|ask(?= john to)|speak to|speak with|talk to|talk with|see|interview|question|hear from|have a word with|let)\b.*\b(john|cavendish)\b|\bjohn,? (?:in|next|please)\b|^john$|\b(no (?:more|further) questions|thank (?:him|alfred)$|let him go)\b/.test(q))return {choice:1};
+  if(/backward|reverse|yesterday|start at the end/.test(q))return {choice:0};
+ }
+ if(a===3&&opensDoor(q))return {choice:0};
  if(a===6&&/money|loan|debt|borrow|lent/.test(q))return {choice:1};
  const i=paths[a].findIndex(re=>new RegExp('\\b(?:'+re.source+')\\b').test(q));
  return i<0?{}:{choice:i};
@@ -172,7 +180,7 @@ function consult(s){
   '“I am here. Take your time. He was fond of her, you know.”',
   '“One may be extremely grieved to lose a person whom one has made extremely unhappy. The heart is a complicated organ.”',
   '“Denby can account for a night. How much of an evening does that leave you?”',
-  s.prior.impressed?'“It is your pencil today, mon ami. Did you get every pronoun?”':'“Ask him to repeat his last two sentences. It is astonishing how often a man prefers to improve them.”',
+  s.prior.impressed?'“It is your pencil today, mon ami. Did you get every pronoun?”':'“A little silence, Hastings. See if he improves his account of his own accord.”',
   '“I was going to tell you something, but you have a much better opportunity if I keep quiet.”',
   s.prior.reserved?'“You kept a confidence for Lawrence. It is a useful reputation to acquire.”':'“How many people do you like to have present when you make a fool of yourself? I prefer one.”',
   '“A man will permit the most extraordinary error about himself. About the habits of a woman he admires, a very small error is intolerable.”',
@@ -223,8 +231,16 @@ function advance(s,i,raw){
  const a=s.at;
  s.history.push({at:a,main:true,text:reading(s),action:raw||options(s)[i],via:raw?'words':'tap'});
  if((a===0&&i)||(a===1&&!i))s.kind++;
- if(a===2)note(s,'absence');
- if(a===3){note(s,'walk');if(i){note(s,'cart');s.bluffed=true}}
+ if(a===2){
+  note(s,'absence');
+  s.sentForJohn=!!i;
+  s.backwards=!i&&/backward|reverse|start at the end/.test(clean(raw||''));
+ }
+ if(a===3){
+  s.openedDoor=!i&&(raw?opensDoor(clean(raw)):s.sentForJohn&&!s.early);
+  note(s,'walk');
+  if(i){note(s,'cart');s.bluffed=true}
+ }
  if(a===4&&!i)note(s,'lure');
  if(a===5)s.private=!i;
  if(a===6){

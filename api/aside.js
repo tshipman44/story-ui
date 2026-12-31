@@ -43,8 +43,8 @@ const interviewScenes=[
  ['Alfred Inglethorp','At the gates. The husband stands hatless, waiting for news. Do not anticipate it.'],
  ['Alfred Inglethorp','At the gates. He has just received deeply emotional news. Be gentle.'],
  ['Alfred Inglethorp','Inside the entrance hall. He is answering questions with careful courtesy.'],
- ['Alfred Inglethorp','In the morning room. He has just offered me a seat.'],
- ['Alfred Inglethorp','In the morning room. He is choosing his words with considerable care.'],
+ ['Alfred Inglethorp','In the morning room. A knock at the door has interrupted us. The caller is still outside.'],
+ ['Alfred Inglethorp','In the morning room. He is choosing his words carefully as he is handed telegrams to sign.'],
  ['John Cavendish','In the morning room. My old friend wants a word with me.'],
  ['John Cavendish','My old friend stands at the open window. He is embarrassed.'],
  ['John Cavendish','My old friend is watching me write in the hall.']
