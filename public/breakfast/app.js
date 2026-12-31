@@ -1,13 +1,29 @@
 const $=id=>document.getElementById(id);
-const arrival=typeof showCompany==='function';
+const cup=document.body.dataset.chapter==='cup';
+const arrival=!cup&&typeof showCompany==='function';
+const breakfast=!arrival&&!cup;
 const bookKey='styles.arrival.v1';
-let first=null;
-try {first=JSON.parse(localStorage.getItem(bookKey))}catch{}
-const linked=!arrival&&first?.at===8&&!new URLSearchParams(location.search).has('standalone');
-const key=arrival?bookKey:linked?'styles.breakfast.linked':'styles.breakfast.v4';
-const chapter=arrival?'I Go to Styles':'Two Breakfasts';
-const number=arrival?'I':'II';
-const fileState=s=>{if(arrival)s.journey=Date.now();else if(linked)s.journey=first.journey;return s};
+const standalone=new URLSearchParams(location.search).has('standalone');
+function saved(id){try{return JSON.parse(localStorage.getItem(id))}catch{return null}}
+const first=saved(bookKey);
+const linked=!arrival&&first?.at===8&&!standalone;
+const breakfastKey=linked?'styles.breakfast.linked':'styles.breakfast.v4';
+const second=cup?saved(breakfastKey):null;
+const continued=second?.version===4&&second.at===8&&typeof second.alive==='boolean'&&(!linked||second.journey===first.journey);
+const key=arrival?bookKey:cup?(continued?'styles.cup.'+breakfastKey:'styles.cup.direct'):breakfastKey;
+const chapter=arrival?'I Go to Styles':cup?'The Broken Cup':'Two Breakfasts';
+const number=arrival?'I':cup?'III':'II';
+const suffix=standalone?'?standalone=1':'';
+const fileState=s=>{
+ if(arrival)s.journey=Date.now();
+ else if(linked)s.journey=first.journey;
+ if(breakfast)s.run=Date.now();
+ if(cup&&continued){
+  s.parent=second.run??'original';
+  s.alive=second.alive;
+ }
+ return s;
+};
 
 const html=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const paras=x=>x.split('\n').filter(Boolean).map(p=>'<p>'+html(p)+'</p>').join('');
@@ -15,9 +31,9 @@ let available=false, pending=null;
 let stored=true, state=fileState(fresh()),last=Date.now(),idle=last;
 try{
  let prev=JSON.parse(localStorage.getItem(key));
- if(prev?.version===state.version&&(!linked||prev.journey===first.journey)&&Number.isInteger(prev.at)&&prev.at>=0&&prev.at<=8&&Array.isArray(prev.trail)&&prev.trail.length===prev.at)state=prev;
+ if(prev?.version===state.version&&(!linked||prev.journey===first.journey)&&(!cup||(prev.parent===state.parent&&prev.alive===state.alive))&&Number.isInteger(prev.at)&&prev.at>=0&&prev.at<=8&&Array.isArray(prev.trail)&&prev.trail.length===prev.at)state=prev;
 }catch{stored=false}
-function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{stored=false}}
+function save(){try{if(breakfast&&!state.run)state.run=Date.now();localStorage.setItem(key,JSON.stringify(state))}catch{stored=false}}
 function clock(){
  const now=Date.now();
  if(!document.hidden&&state.at<8&&now-idle<60000)state.ms+=Math.min(1000,Math.max(0,now-last));
@@ -35,30 +51,32 @@ function promptLead(){
  if(lv)cue.textContent=pulls[s.at][lv-1];
  [...$('moves').children].forEach((b,i)=>{
    // Never mark either consequential decision as the preferred one.
-   b.classList.toggle('strong',lv>=2 && (lv===3||(arrival||[4,7].includes(s.at))||!i));
+   b.classList.toggle('strong',lv>=2 && (lv===3||(!breakfast||[4,7].includes(s.at))||!i));
  });
 }
 function render(scroll=false){
  const s=state,done=s.at===8;
  const [name,place,hour,img,which]=rooms[s.at];
- const picture=arrival?img:done&&!s.alive?7:img;
- if(arrival)showCompany(s);
+ const picture=cup?img:arrival?'arrival/'+img:'breakfast/'+(done&&!s.alive?7:img);
+ if(!breakfast)showCompany(s);
+ if(cup)showFloor(s);
  if($('set').dataset.src!==String(picture)){
-  const room=document.createElement('div');room.className='room';room.style.backgroundImage='url(/'+(arrival?'arrival':'breakfast')+'/'+picture+'.webp)';
+  const room=document.createElement('div');room.className='room';room.style.backgroundImage='url(/'+picture+'.webp)';
   $('set').dataset.src=picture;$('set').appendChild(room);
   setTimeout(()=>{if(room.isConnected)while(room.previousElementSibling)room.previousElementSibling.remove()},700);
  }
  $('place').textContent=place;
  document.querySelector('time').textContent=hour;
- if(!arrival)$('object').hidden=done;document.querySelector('.colophon').hidden=!done;
- if(!done&&!arrival){
+ if(breakfast)$('object').hidden=done;
+ document.querySelector('.colophon').hidden=!done;
+ if(!done&&breakfast){
   $('art').innerHTML=prop(which);$('inspectName').textContent=(s.examined?'Revisit ':'Inspect ')+objects[which][0];
  }
  let out=$('passage');out.className=done?'end':s.aside?'incident':s.at>0?'cont':'';
- if(done)out.innerHTML='<h2>'+(arrival?'At the lodge gates':s.alive?'The second egg':'An empty place')+'</h2>'+paras(ending(s));
+ if(done)out.innerHTML='<h2>'+(arrival?'At the lodge gates':cup?'A voice from above':s.alive?'The second egg':'An empty place')+'</h2>'+paras(ending(s));
  else if(s.aside)out.innerHTML='<q>'+html(s.aside.action)+'</q>'+paras(s.aside.text)+'<details><summary>Reread the scene</summary>'+paras(reading(s))+'</details>';
  else out.innerHTML=paras(reading(s));
- if(linked&&s.at===0&&!s.aside){
+ if(breakfast&&linked&&s.at===0&&!s.aside){
   const bridge=document.createElement('p');
   bridge.className='bridge';
   bridge.textContent=first.clues?.includes('money')?'Three days later, I was still wondering how much John owed.':'Three days had passed since Evie left Styles.';
@@ -66,9 +84,9 @@ function render(scroll=false){
  }
  if(scroll&&!matchMedia('(prefers-reduced-motion: reduce)').matches)out.animate([{opacity:.3,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:280,easing:'ease-out'});
  $('moves').replaceChildren();
- if(done&&arrival){
-  const next=document.createElement('button');next.textContent='Continue to Two Breakfasts →';
-  next.onclick=()=>{save();location.assign('/two-breakfasts/')};$('moves').appendChild(next);
+ if(done&&!cup){
+  const next=document.createElement('button');next.textContent=arrival?'Continue to Two Breakfasts →':'Continue to The Broken Cup →';
+  next.onclick=()=>{save();location.assign(arrival?'/two-breakfasts/':'/broken-cup/'+suffix)};$('moves').appendChild(next);
  }
  options(s).forEach((label,i)=>{
   const b=document.createElement('button');b.textContent=label;
@@ -77,7 +95,7 @@ function render(scroll=false){
  });
  $('type').hidden=done;
  $('improv').hidden=done||!available;
- $('progress').innerHTML=done?(arrival?'End of Chapter I':'The end'):'<span aria-hidden="true">'+Array.from({length:8},(_,n)=>'<b class="'+(n<=s.at?'done':'')+'"></b>').join('')+'</span>Part '+(s.at+1)+' of 8';
+ $('progress').innerHTML=done?'End of Chapter '+number:'<span aria-hidden="true">'+Array.from({length:8},(_,n)=>'<b class="'+(n<=s.at?'done':'')+'"></b>').join('')+'</span>Part '+(s.at+1)+' of 8';
  promptLead();if(done)$('moves').firstChild.classList.add('strong');
  if(scroll){window.scrollTo(0,0);if(document.activeElement===$('action'))$('action').blur()}
 }
@@ -103,7 +121,7 @@ async function improvise(s){
  if(line)line.textContent='There was a short silence…';
  try{
   const response=await fetch('/api/aside',{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({chapter:arrival?'arrival':'breakfast',scene:s.at,action:aside.action}),signal:controller.signal});
+   body:JSON.stringify({chapter:arrival?'arrival':cup?'cup':'breakfast',scene:s.at,action:aside.action}),signal:controller.signal});
   if(response.status!==200)return;
   const data=await response.json();
   if(pending!==controller||s!==state||s.aside!==aside||controller.signal.aborted)return;
@@ -139,7 +157,7 @@ function hide(){$('modal').close();last=idle=Date.now()}
 $('modal').onclose=()=>{last=idle=Date.now()};
 $('modal').onclick=e=>{if(e.target===$('modal'))hide()};
 $('close').onclick=hide;
-if(!arrival)$('object').onclick=()=>{
+if(breakfast)$('object').onclick=()=>{
  const s=state,which=rooms[s.at][4];if(!which)return;
  const [name,clue,title,front,action,back]=objects[which];
  let flipped=s.examined;
@@ -175,18 +193,21 @@ function journal(){
 }
 $('notes').onclick=()=>{
  const content=state.clues.slice().reverse().map(k=>'<div class="entry"><h3>'+evidence[k][0]+'</h3>'+paras(evidence[k][1])+'</div>').join('');
- pop('My notebook',(arrival?castList():'')+(content||(arrival?'':'<div class="prose"><p>I have yet to put pencil to paper.</p></div>'))+'<button class="primary" id="journal">Read my account</button><button class="plain" id="back">Back to Styles</button>');
- if(arrival)document.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>meet(Number(b.dataset.person),true));
+ pop('My notebook',(!breakfast?castList():'')+(content||(!breakfast?'':'<div class="prose"><p>I have yet to put pencil to paper.</p></div>'))+'<button class="primary" id="journal">Read my account</button><button class="plain" id="back">Back to Styles</button>');
+ if(!breakfast)document.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>meet(Number(b.dataset.person),true));
  $('journal').onclick=journal;$('back').onclick=hide;
 };
 function restart(){
- pop('Begin again?','<div class="prose"><p>This will replace '+(arrival?'both chapters of this playthrough and their notebooks':'this chapter and its notebook')+' on this device.</p></div><button id="back" class="primary">Keep my account</button><button id="reset" class="plain">Start over</button>');
+ pop('Begin again?','<div class="prose"><p>This will replace '+(arrival?'all three chapters of this playthrough and their notebooks':breakfast?'Chapters II and III of this playthrough and their notebooks':'this chapter and its notebook')+' on this device.</p></div><button id="back" class="primary">Keep my account</button><button id="reset" class="plain">Start over</button>');
  $('back').onclick=hide;$('reset').onclick=()=>{cancelReply();state=fileState(fresh());$('action').value='';hide();save();render(true)};
 }
 $('menuBtn').onclick=()=>{
- const premise=arrival?'You are Captain Hastings, on leave from the Front. You’ve known the house since boyhood. How well do you know the people who live in it?':'You are Captain Hastings, a guest at Styles Court. Dorcas has counted seven letters. You have six.';
- const help=arrival?'Touch a portrait to get acquainted. The notebook keeps track of everyone you meet.':'Touch an object to examine it.';
- const navigation=arrival?'<a class="plain toChapter" href="/two-breakfasts/">Chapter II · Two Breakfasts</a>':'<a class="plain toChapter" href="/">Chapter I · I Go to Styles</a>';
+ const premise=cup?'You are Captain Hastings. Two sounds, a moment apart. What happened in Emily’s room before dawn?':arrival?'You are Captain Hastings, on leave from the Front. You’ve known the house since boyhood. How well do you know the people who live in it?':'You are Captain Hastings, a guest at Styles Court. Dorcas has counted seven letters. You have six.';
+ const help=cup?'Touch a portrait or an object on the carpet for a closer look. Your notebook remembers what you find.':arrival?'Touch a portrait to get acquainted. The notebook keeps track of everyone you meet.':'Touch an object to examine it.';
+ const one='<a class="plain toChapter" href="/">Chapter I · I Go to Styles</a>';
+ const two='<a class="plain toChapter" href="/two-breakfasts/'+suffix+'">Chapter II · Two Breakfasts</a>';
+ const three='<a class="plain toChapter" href="/broken-cup/'+suffix+'">Chapter III · The Broken Cup</a>';
+ const navigation=arrival?two:cup?one+two:one+(state.at===8?three:'');
  pop(chapter,'<div class="cap">Chapter '+number+' · About five minutes</div><div class="prose"><p>'+premise+'</p><p>'+help+' Choose a line, or type an action of your own. Even bad manners may have their uses.</p></div><p class="small">An original variation on Agatha Christie’s <i>The Mysterious Affair at Styles</i>. The chapter uses written responses and recognises a range of typed actions. '+(available?'With improvisation on, unfamiliar typed actions and a short description of the scene go to Google Gemini. Untick the box to play locally. Keep personal details out of your commands. ':'')+(stored?'Your notebook is saved in this browser.':'This browser is blocking local saves.')+'</p><button class="primary" id="back">Return to Styles</button><button class="plain" id="journal">Read my account</button><button class="plain" id="restart">Begin again</button>'+navigation);
  $('back').onclick=hide;$('journal').onclick=journal;$('restart').onclick=restart
 };

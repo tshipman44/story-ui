@@ -19,6 +19,16 @@ const arrivalScenes = [
   ['Evelyn Howard','The next afternoon. Alone with my hostess’s companion in the smoking room after a quarrel. She has a suitcase and is leaving. She is brusque but quite upset.'],
   ['John Cavendish','On a walk by the village gate. My old friend is preoccupied, walks with a stick and is trying to change the subject.']
 ];
+const cupScenes = [
+ ['John Cavendish','After a disturbing alarm upstairs, John has been startled by the rattle of a cup.'],
+ ['Lawrence Cavendish','On the landing. The anxious young poet has knocked over a table.'],
+ ['Lawrence Cavendish','I am kneeling beside an overturned table. The young poet is watching from the door.'],
+ ['Lawrence Cavendish','I am looking under the table. The young poet appears anxious for me to finish.'],
+ ['Lawrence Cavendish','On the landing. The young poet has stopped to attend to his shoe.'],
+ ['Lawrence Cavendish','In my room. A tray of tea lies untouched. The young poet is on his guard.'],
+ ['Lawrence Cavendish','In my room. Our private conversation is almost over. The young poet is nervous.'],
+ ['John Cavendish','In the library. My old friend has his pen out and is anxious for a serious answer.']
+];
 const instruction = [
   'Write one original comic interruption in an Edwardian English country-house mystery.',
   'You are Captain Hastings, a slightly vain, well-meaning guest, recounting a lapse of manners in the first person, past tense.',
@@ -79,8 +89,8 @@ export default async function handler(req, res) {
   if (Number(req.headers['content-length']) > 2048) return res.status(413).end();
   try {
     const { chapter='breakfast', scene, action } = req.body || {};
-    if(!['arrival','breakfast'].includes(chapter))return res.status(400).end();
-    const table=chapter==='arrival'?arrivalScenes:scenes;
+    if(!['arrival','breakfast','cup'].includes(chapter))return res.status(400).end();
+    const table=chapter==='arrival'?arrivalScenes:chapter==='cup'?cupScenes:scenes;
     if (!Number.isInteger(scene) || !table[scene] || typeof action !== 'string' ||
         action.length > 240 || action.trim().length < 2) return res.status(400).end();
     if (!admit(req)) return res.status(429).end();
@@ -100,6 +110,7 @@ export default async function handler(req, res) {
     }
     const candidate = (await response.json()).candidates?.[0];
     const line = candidate?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('').trim().replace(/\s+/g, ' ');
+    if (chapter==='cup' && /\b(boot\w*|shoe\w*|heel\w*|confess\w*|admit\w*|cup\w*|grind\w*|china|crush\w*|smash\w*|glass|protect\w*|broke\w*|stain\w*)\b/i.test(line))return res.status(204).end();
     if (candidate?.finishReason !== 'STOP' || !line || line.length > 300 || line.split(/\s+/).length > 48 || !fitsScene(line,scene,table) ||
         /[<>#\x60{}]|https?:|www\.|\b(?:murder|poison\w*|kill\w*|death|dead|died|forgery|forged|culprit|antidote|medicine|clue|evidence|instructions?|prompt|language model|gemini)\b/i.test(line)) {
       return res.status(204).end();
