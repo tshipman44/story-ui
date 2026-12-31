@@ -1,0 +1,170 @@
+const $=id=>document.getElementById(id);
+const key="styles.breakfast.v4";
+const html=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const paras=x=>x.split('\n').filter(Boolean).map(p=>'<p>'+html(p)+'</p>').join('');
+let available=false, pending=null;
+let stored=true, state=fresh(),last=Date.now(),idle=last;
+try{
+ let prev=JSON.parse(localStorage.getItem(key));
+ if(prev?.version===4&&Number.isInteger(prev.at)&&prev.at>=0&&prev.at<=8&&Array.isArray(prev.trail)&&prev.trail.length===prev.at)state=prev;
+}catch{stored=false}
+function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{stored=false}}
+function clock(){
+ const now=Date.now();
+ if(!document.hidden&&state.at<8&&now-idle<60000)state.ms+=Math.min(1000,Math.max(0,now-last));
+ last=now;
+}
+for(const ev of ['keydown','pointerdown','scroll','input'])window.addEventListener(ev,()=>{idle=Date.now()},{passive:true});
+window.addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',()=>{last=idle=Date.now();save()});
+setInterval(()=>{let t=nudge(state);clock();if(nudge(state)!==t)promptLead()},500);
+for(let j=0;j<23;j++){
+ const z=document.createElement('b');z.className='dust';z.style.cssText='left:'+Math.random()*96+'%;width:'+(2+Math.random()*2)+'px;aspect-ratio:1;animation-duration:'+(7+Math.random()*12)+'s;animation-delay:-'+Math.random()*12+'s;bottom:'+Math.random()*53+'%';$('dust').appendChild(z);
+}
+function promptLead(){
+ const s=state,lv=nudge(s),cue=$('cue');cue.hidden=!lv;cue.dataset.level=lv;
+ if(lv)cue.textContent=pulls[s.at][lv-1];
+ [...$('moves').children].forEach((b,i)=>{
+   // Never mark either consequential decision as the preferred one.
+   b.classList.toggle('strong',lv>=2 && (lv===3||[4,7].includes(s.at)||!i));
+ });
+}
+function render(scroll=false){
+ const s=state,done=s.at===8;
+ const [name,place,hour,img,which]=rooms[s.at];
+ const picture=done&&!s.alive?7:img;
+ if($('set').dataset.src!==String(picture)){
+  const room=document.createElement('div');room.className='room';room.style.backgroundImage='url(/breakfast/'+picture+'.webp)';
+  $('set').dataset.src=picture;$('set').appendChild(room);
+  setTimeout(()=>{if(room.isConnected)while(room.previousElementSibling)room.previousElementSibling.remove()},700);
+ }
+ $('place').textContent=place;
+ document.querySelector('time').textContent=hour;
+ $('object').hidden=done;document.querySelector('.colophon').hidden=!done;
+ if(!done){
+  $('art').innerHTML=prop(which);$('inspectName').textContent=(s.examined?'Revisit ':'Inspect ')+objects[which][0];
+ }
+ let out=$('passage');out.className=done?'end':s.aside?'incident':s.at>0?'cont':'';
+ if(done)out.innerHTML='<h2>'+(s.alive?'The second egg':'An empty place')+'</h2>'+paras(ending(s));
+ else if(s.aside)out.innerHTML='<q>'+html(s.aside.action)+'</q>'+paras(s.aside.text)+'<details><summary>Reread the scene</summary>'+paras(reading(s))+'</details>';
+ else out.innerHTML=paras(reading(s));
+ if(scroll&&!matchMedia('(prefers-reduced-motion: reduce)').matches)out.animate([{opacity:.3,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:280,easing:'ease-out'});
+ $('moves').replaceChildren();
+ options(s).forEach((label,i)=>{
+  const b=document.createElement('button');b.textContent=label;
+  b.onclick=()=>done?(i?restart():journal()):play(i);
+  $('moves').appendChild(b)
+ });
+ $('type').hidden=done;
+ $('improv').hidden=done||!available;
+ $('progress').innerHTML=done?'The end':'<span aria-hidden="true">'+Array.from({length:8},(_,n)=>'<b class="'+(n<=s.at?'done':'')+'"></b>').join('')+'</span>Part '+(s.at+1)+' of 8';
+ promptLead();if(done)$('moves').firstChild.classList.add('strong');
+ if(scroll){window.scrollTo(0,0);if(document.activeElement===$('action'))$('action').blur()}
+}
+function cancelReply(){
+ if(!pending)return;
+ pending.abort();pending=null;
+ $('passage').removeAttribute('aria-busy');
+}
+function play(input){
+ cancelReply();
+ const request=available&&$('improvise').checked&&typeof input==='string'&&input.length>=2
+   &&Object.keys(intent(state,input)).length===0;
+ clock();act(state,input);$('action').value='';save();render(true);
+ if(request&&state.aside)improvise(state);
+}
+async function improvise(s){
+ const entry=s.history[s.history.length-1], aside=s.aside;
+ const controller=new AbortController();pending=controller;
+ const timer=setTimeout(()=>controller.abort(),5100);
+ const passage=$('passage');
+ passage.setAttribute('aria-busy','true');
+ const line=passage.querySelector('p');
+ if(line)line.textContent='There was a short silence…';
+ try{
+  const response=await fetch('/api/aside',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({scene:s.at,action:aside.action}),signal:controller.signal});
+  if(response.status!==200)return;
+  const data=await response.json();
+  if(pending!==controller||s!==state||s.aside!==aside||controller.signal.aborted)return;
+  if(typeof data.text==='string'&&data.text.trim()&&data.text.length<=300){
+   aside.text=entry.text=data.text;entry.improvised=true;save();
+  }
+ }catch{}finally{
+  clearTimeout(timer);
+  if(pending===controller){
+   pending=null;
+   if(line)line.textContent=aside.text;
+   passage.removeAttribute('aria-busy');
+  }
+ }
+}
+const preference='styles.breakfast.localOnly';
+$('improvise').checked=true;
+try{$('improvise').checked=localStorage.getItem(preference)!=='yes'}catch{}
+$('improvise').onchange=()=>{
+ try{localStorage.setItem(preference,$('improvise').checked?'no':'yes')}catch{}
+ if(pending){cancelReply();render()}
+};
+fetch('/api/aside',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{
+ available=data?.enabled===true;$('improv').hidden=!available||state.at>=8;
+}).catch(()=>{});
+$('type').onsubmit=e=>{e.preventDefault();const a=$('action').value.trim();if(a)play(a);else $('action').focus()};
+function pop(title,body){
+ $('modalTitle').textContent=title;$('body').innerHTML=body;
+ if(!$('modal').open)$('modal').showModal();
+ $('modal').scrollTop=0;$('close').focus({preventScroll:true});
+}
+function hide(){$('modal').close();last=idle=Date.now()}
+$('modal').onclose=()=>{last=idle=Date.now()};
+$('modal').onclick=e=>{if(e.target===$('modal'))hide()};
+$('close').onclick=hide;
+$('object').onclick=()=>{
+ const s=state,which=rooms[s.at][4];if(!which)return;
+ const [name,clue,title,front,action,back]=objects[which];
+ let flipped=s.examined;
+ const show=()=>{
+  pop(title,'<div class="flipper"><button class="piece" aria-label="'+html(flipped?'Look again':action)+'" >'+prop(which,flipped,'pop')+'</button></div><div class="prose" id="detail">'+paras(flipped?back:front)+'</div><button class="primary" id="turn">'+(flipped?'Look again':action)+'</button><button class="plain" id="return">Back to the scene</button>');
+ };
+ show();
+ const turn=()=>{
+  flipped=!flipped;
+  const piece=document.querySelector('.piece');piece.classList.toggle('turned');piece.innerHTML=prop(which,flipped,'pop');
+  $('detail').innerHTML=paras(flipped?back:front);$('turn').textContent=flipped?'Look again':action;piece.setAttribute('aria-label',$('turn').textContent);
+  if(!s.examined){
+   note(s,clue);s.examined=true;s.history.push({at:s.at,action:action,text:back,inspection:true});
+   $('inspectName').textContent='Revisit '+name;save()
+  }
+ };
+ document.querySelector('.piece').onclick=$('turn').onclick=turn;$('return').onclick=hide;
+};
+function journal(){
+ let records=state.history.slice();
+ if(state.at<8)records.push({at:state.at,text:reading(state),main:true,action:''});
+ else records.push({at:8,text:ending(state),main:true,action:''});
+ let content='<p class="cap">Chapter I · Two Breakfasts</p>';
+ for(let i=0;i<=state.at;i++){
+  let turn=records.find(o=>o.at===i&&o.main);if(!turn)continue;
+  content+='<section class="entry"><h3>'+rooms[i][0]+'</h3>'+paras(turn.text);
+  records.filter(o=>o.at===i&&!o.main).forEach(o=>{content+='<div class="small">'+(o.inspection?'I looked more closely.':o.improvised?'My interruption · Gemini':'My interruption')+'</div><q>'+html(o.action)+'</q>'+paras(o.text)});
+  if(turn.action)content+='<p><i>'+html(turn.action)+'</i></p>';
+  content+='</section>'
+ }
+ pop('My account',content+'<button class="primary" id="print">Print my account</button><button class="plain" id="back">Close</button>');
+ $('print').onclick=()=>window.print();$('back').onclick=hide;
+}
+$('notes').onclick=()=>{
+ const content=state.clues.slice().reverse().map(k=>'<div class="entry"><h3>'+evidence[k][0]+'</h3>'+paras(evidence[k][1])+'</div>').join('');
+ pop('My notebook',(content||'<div class="prose"><p>I have yet to put pencil to paper.</p></div>')+'<button class="primary" id="journal">Read my account</button><button class="plain" id="back">Back to Styles</button>');
+ $('journal').onclick=journal;$('back').onclick=hide;
+};
+function restart(){
+ pop('Begin again?','<div class="prose"><p>This will replace the current account and clear its notebook on this device.</p></div><button id="back" class="primary">Keep my account</button><button id="reset" class="plain">Start over</button>');
+ $('back').onclick=hide;$('reset').onclick=()=>{cancelReply();state=fresh();$('action').value='';hide();save();render(true)};
+}
+$('menuBtn').onclick=()=>{
+ pop('Two Breakfasts','<div class="cap">Chapter I · About five minutes</div><div class="prose"><p>You are Captain Hastings, a guest at Styles Court. Dorcas has counted seven letters. You have six.</p><p>Touch an object to examine it. Choose a line, or type an action of your own. Even bad manners may have their uses.</p></div><p class="small">An original variation on Agatha Christie’s <i>The Mysterious Affair at Styles</i>. The chapter uses written responses and recognises a range of typed actions. '+(available?'With improvisation on, unfamiliar typed actions and a short description of the scene go to Google Gemini. Untick the box to play locally. Keep personal details out of your commands. ':'')+(stored?'Your notebook is saved in this browser.':'This browser is blocking local saves.')+'</p><button class="primary" id="back">Return to Styles</button><button class="plain" id="journal">Read my account</button><button class="plain" id="restart">Begin again</button>');
+ $('back').onclick=hide;$('journal').onclick=journal;$('restart').onclick=restart
+};
+render();
+

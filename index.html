@@ -1,14 +1,55 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-     <link rel="icon" type="image/png" href="/mustache.png" />
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>The Mysterious Affair at Styles</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
-</html>
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#123932"><title>Two Breakfasts · The Mysterious Affair at Styles</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Ctext y='40' font-size='45'%3E🗝%3C/text%3E%3C/svg%3E">
+<link rel="preload" as="image" href="/breakfast/5.webp">
+<link rel="stylesheet" href="/breakfast/reader.css?v=4"></head>
+<body>
+<svg width="0" height="0" class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="key" viewBox="0 0 72 32"><g stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round">
+<path d="M29 14H69V18H66V26H62V22H59V26H55V18H29M34 11V21M37 12V20M4 16H1M7 16a6 6 0 0 1 7-8a6 6 0 0 1 12 3a6 6 0 0 1 0 10a6 6 0 0 1-12 3a6 6 0 0 1-7-8Z"/><path d="M12 16Q17 14 19 10Q19 14 25 16Q19 18 19 22Q17 18 12 16Z" fill="currentColor"/></g></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6q-4-3-10-2v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M5 9l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/></symbol>
+<symbol id="lens" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.1"/><path d="m15 15 6 6m-15-11a4 4 0 0 1 4-4"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="pen" viewBox="0 0 24 24"><path d="m3 21 12-12M6 18C6 5 16 3 22 2c-1 4-1 6-4 9l-5 1 2 2q-3 3-9 4ZM10 21h11"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="M12 2Q13 10 20 12Q13 14 12 22Q11 14 4 12Q11 10 12 2Z" fill="currentColor"/></symbol>
+<symbol id="flower" viewBox="0 0 110 18"><path d="M0 9h44q-2-6-6-4c-3 2 1 6 5 4h4m63 0H66q2-6 6-4c3 2-1 6-5 4h-4M55 1l5 8-5 8-5-8z" stroke="currentColor" fill="none" stroke-width="1.2"/></symbol>
+</defs></svg>
+<header>
+  <div class="brand"><svg aria-hidden="true"><use href="#key"/></svg><span><span class="long">The Mysterious Affair at </span><i>Styles</i></span></div>
+  <nav><button id="notes"><svg class="icon"><use href="#book"/></svg>Notebook</button><button id="menuBtn" aria-label="Chapter menu"><svg class="icon"><use href="#menu"/></svg></button></nav>
+</header>
+<main>
+ <section id="scene" aria-label="The scene">
+  <div id="set"></div><div class="shading"></div><div id="dust"></div>
+  <div class="border"><span></span></div>
+  <div class="title"><div class="eyebrow"><span></span>Chapter I<span></span></div>
+    <h1>Two Breakfasts</h1><svg><use href="#flower"/></svg>
+  </div>
+  <button id="object"><span id="art" aria-hidden="true"></span><span class="hotspot"><svg class="icon"><use href="#lens"/></svg><span class="sr" id="inspectName"></span></span></button>
+  <div class="colophon" hidden>End of chapter</div>
+ </section>
+ <section id="page">
+  <div id="leaf">
+   <div class="where"><span id="place"></span><span id="hour"><svg class="icon"><use href="#clock"/></svg><time></time></span></div>
+   <div class="rule"></div>
+   <article id="passage" aria-live="polite" aria-atomic="true"></article>
+   <div id="cue" hidden aria-live="polite"></div>
+   <div id="moves"></div>
+   <form id="type" autocomplete="off">
+    <label for="action" class="sr">Try your own action</label>
+    <svg class="icon"><use href="#pen"/></svg><input id="action" type="text" name="action" maxlength="240" placeholder="Try your own action…" enterkeyhint="send" required>
+    <button type="submit">Act</button>
+   </form>
+   <label id="improv" hidden><input type="checkbox" id="improvise" checked autocomplete="off"><span>Let Gemini improvise <small>Unrecognised actions go to Google</small></span></label>
+   <div id="progress"></div>
+  </div>
+ </section>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="sheet"><div class="bar"><h2 id="modalTitle"></h2><button id="close" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button></div><div id="body"></div></div></dialog>
+<script src="/breakfast/story.js?v=4"></script><script src="/breakfast/props.js"></script><script src="/breakfast/app.js?v=4"></script>
+</body></html>
