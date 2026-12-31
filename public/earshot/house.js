@@ -6,19 +6,31 @@ const upstairs=[
  ['Cynthia',60,'Cynthia’s room',s=>knows(s,'sleep')?'Cynthia heard nothing. Mary had to shake her awake.':'One thin wall between Cynthia’s bed and Emily’s. A door leads directly through.','door','Try the communicating door'],
  ['Emily',85,'Emily’s room',s=>knows(s,'confidence')?'Mary has placed herself here. She would tell me nothing more.':'It was here that Lawrence overturned the table. Cynthia’s pillow was nearer than the stairs.','door','Check the door to Cynthia’s room']
 ];
-function viewHouse(s,first,rooms=upstairs){
- pop('Styles House','<p class="cap">Upstairs · Select a room</p><div class="model">'+rooms.map(([name],i)=>'<button class="wing" aria-pressed="false" data-room="'+i+'"><span>'+name+'</span></button>').join('')+'</div><div class="miniature" role="img"></div><div class="prose" aria-live="polite" id="roomNotes"></div><button class="primary" id="study"></button><button class="plain" id="back">Back to the scene</button>');
- const choices=[...document.querySelectorAll('[data-room]')],detail=document.querySelector('.miniature');
- function select(i){
-  const [,x,title,account,k,label]=rooms[i],seen=knows(s,k);
-  for(const b of choices)b.setAttribute('aria-pressed',String(Number(b.dataset.room)===i));
-  detail.style.backgroundPosition=(4*x-50)/3+'% 83%';
-  detail.setAttribute('aria-label',title);
-  $('roomNotes').innerHTML='<h3>'+title+'</h3>'+paras(account(s))+
-   (seen?paras(evidence[k][1]):'')+(k==='door'&&knows(s,'thread')?paras(evidence.thread[1]):'');
-  $('study').textContent=label;$('study').hidden=seen||s.at===8;
-  $('study').onclick=()=>{recordDetail(s,k,label);select(i);choices[i].focus({preventScroll:true})};
+function viewHouse(s,first,lower=null){
+ const levels=lower?[lower,upstairs]:[upstairs],tabs=lower?'<div class="levels"><button data-floor="0">Downstairs</button><button data-floor="1">Upstairs</button></div>':'<p class="cap">Upstairs · Select a room</p>';
+ pop('Styles House',tabs+'<div class="model"></div><div class="miniature" role="img"></div><div class="prose" aria-live="polite" id="roomNotes"></div><button class="primary" id="study"></button><button class="plain" id="back">Back to the scene</button>');
+ const floors=[...document.querySelectorAll('[data-floor]')],model=document.querySelector('.model'),detail=document.querySelector('.miniature');
+ const last=[first,0];
+ function floor(level){
+  const rooms=levels[level],down=!!lower&&level===0;
+  for(const b of floors)b.setAttribute('aria-pressed',String(Number(b.dataset.floor)===level));
+  model.classList.toggle('downstairs',down);detail.classList.toggle('downstairs',down);
+  model.innerHTML=rooms.map(([name],i)=>'<button class="wing" aria-pressed="false" data-room="'+i+'"><span>'+name+'</span></button>').join('');
+  const choices=[...model.children];
+  function select(i){
+   last[level]=i;
+   const [,x,title,account,k,label]=rooms[i],seen=knows(s,k);
+   for(const b of choices)b.setAttribute('aria-pressed',String(Number(b.dataset.room)===i));
+   detail.style.backgroundPosition=(4*x-50)/3+'% '+(down?76:83)+'%';
+   detail.setAttribute('aria-label',title);
+   $('roomNotes').innerHTML='<h3>'+title+'</h3>'+paras(account(s))+
+    (seen?paras(evidence[k][1]):'')+(k==='door'&&knows(s,'thread')?paras(evidence.thread[1]):'');
+   $('study').textContent=label;$('study').hidden=seen||s.at===8;
+   $('study').onclick=()=>{recordDetail(s,k,label);select(i);choices[i].focus({preventScroll:true})};
+  }
+  choices.forEach((b,i)=>b.onclick=()=>select(i));
+  select(last[level]);
  }
- for(const b of choices)b.onclick=()=>select(Number(b.dataset.room));
- select(first);$('back').onclick=hide;
+ floors.forEach((b,i)=>b.onclick=()=>floor(i));
+ floor(0);$('back').onclick=hide;
 }

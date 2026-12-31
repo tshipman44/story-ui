@@ -57,3 +57,11 @@ Continue from Five Minutes or open `/earshot/` directly. The linked chapter foll
 The house icon beside Notebook opens the upper floor. Choose a room to see its illustration and current testimony. Inspecting and returning never moves the interview. The room definitions in `public/earshot/house.js` supply labels, crop centres, observations and notebook keys for reuse in later chapters. The interviews and private debrief are local. Gemini can only colour unfamiliar interruptions.
 
 Run `node --test tests/*.test.js` to include the VIII routes, carry-over, optional actions, restart and aside checks.
+
+## Chapter IX · The Extra Cup
+
+Continue from a completed Chapter VIII or open `/extra-cup/`. The standalone opening assumes Alfred is free. When VIII records his arrest, the road scene offers a stop at the police station. The letter and Hastings’s corroboration are recorded separately. Alfred stays in custody without both.
+
+The two-floor house adds new observations to the notebook without leaving the interview. The chapter keeps earlier confidences, the proposal and Cynthia’s commission, as well as discoveries about the coffee service. Inspect the cups or type an action. The optional call to Poirot appears after the last line. The next chapter can distinguish Lawrence’s confession, early recovery of the cup, the sugar observation and whether Alfred was released from the saved state.
+
+Run `node --test tests/*.test.js` for all nine chapters.
