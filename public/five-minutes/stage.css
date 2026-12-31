@@ -1,0 +1,41 @@
+#scene .room{background-size:cover;background-position:center}
+#stage{background-size:cover;background-position:center}
+#actor{left:24%;width:52%}
+#puppet{background-image:url(/grey-cells/poirot.webp)}
+[data-act=gates] #stage,[data-act=gates] .room{background-size:200% 200%;background-position:0 0}
+[data-act=motor] #actor{left:0;bottom:0;width:41%;height:96%}
+[data-act=motor] #who{left:25%}
+#fly{position:absolute;width:1.2%;aspect-ratio:1;left:9%;top:32%;border-radius:50%;background:#3f2815;box-shadow:0 -2px #fffff0a8,1px 1px #2d210999;animation:buzz 6s steps(42) infinite}
+@keyframes buzz{0%,100%{transform:translate(0)}16%{transform:translate(280%,-400%)}28%,72%{transform:translate(-250%,-920%)}80%{transform:translate(280%,-1020%)}}
+.departing #moves button:before{display:none}
+.departing #moves button:after{content:'→';margin-left:auto}
+.departing #moves button{border-color:var(--deep)}
+.study{width:100%;aspect-ratio:2/1;border-radius:6px;margin-bottom:16px}
+#finding:not(:empty){margin-top:12px}
+.tableau main{display:block}
+.tableau #scene{height:auto;position:relative;container-type:normal;background:#2c1b12}
+.tableau #scene :is(.title,.border,#set,.shading,#dust){display:none}
+.tableau #leaf{max-width:790px;padding-block:clamp(18px,3vh,34px)}
+.tableau .rule{margin:12px 0 16px}
+#wide{max-width:1440px;margin:auto;color:var(--gold)}
+#wide button{min-height:44px}
+#pan{scrollbar-width:none;overflow:auto hidden;overscroll-behavior-x:contain;cursor:grab;overflow-anchor:none}#pan::-webkit-scrollbar{display:none}#table{position:relative;width:max(100%,min(247%,max(630px,98svh)));aspect-ratio:3/1;user-select:none}#table>img{width:100%;display:block;pointer-events:none}#table button{position:absolute;top:11%;height:69%;transform:translateX(-50%);display:flex;align-items:end;justify-content:center;min-width:42px;touch-action:pan-x pan-y pinch-zoom}#table button span{background:#fff1ce;color:#382919;border:1px solid #a67b3d;border-radius:3px;box-shadow:0 2px 5px #27130270;font:italic clamp(13px,1.5vw,17px) Lora,serif;line-height:1.5;padding:1px .6em;transform:translateY(60%) rotate(-2deg)}#table button:hover span{background:white}#table button.prop{height:16%;top:82%;width:6.5%}#table .prop span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;transform:none;padding:0;font:16px Sans}#table .prop svg{width:16px;height:16px}#table [data-seen=true] span{background:var(--deep);color:white}#hall,#gate{display:block;margin:auto;max-height:min(41svh,450px);width:100%;object-fit:contain}
+#ribbon{border-top:1px solid #a57943;justify-content:space-between;max-width:1440px;margin:auto;background:linear-gradient(#422a1d,#301d14);padding:0 5px}#ribbon button{min-width:56px;display:grid;place-items:center}#ribbon svg{width:22px}#ribbon button:disabled{opacity:.25;cursor:default}#ribbon #centre{font:700 11px Sans;text-transform:uppercase;letter-spacing:.15em;flex:1}#ribbon #centre:disabled{opacity:1}
+
+#table .face[data-seen=true] span{background:#fff1ce;color:#382919}
+#table .face span{box-sizing:content-box}
+#table .prop svg{color:inherit}
+#table .prop{min-width:44px;top:80%;height:19%}
+#pan button:focus-visible{outline:2px solid #efcf96}
+.lid{position:absolute;pointer-events:none;aspect-ratio:1;transform:translate(-50%,-50%);clip-path:inset(0 0 100%);background:linear-gradient(#e3a377 50%,#c5754e 86%,#48281b 94%);border-radius:50%;animation:blink steps(2) infinite}
+@keyframes blink{0%,33%,36%,100%{clip-path:inset(0 0 100%)}34.1%,34.9%{clip-path:inset(0)}}
+@media(min-width:1050px){#table{width:100%}}
+@media(max-width:500px){#table{width:267%}#table button span{padding:2px .44em}}
+@media(prefers-reduced-motion:reduce){.lid,#fly{display:none}}
+#ribbon{display:flex;align-items:center}
+#ribbon button{color:var(--gold)}
+#familyTitle{display:none}
+.tableau #familyTitle{display:flex;align-items:center;gap:12px;font:1.65rem Display,serif;color:var(--deep);margin-bottom:14px}
+#familyTitle span{font:700 .72rem Sans,sans-serif;text-transform:uppercase;letter-spacing:.17em;color:var(--rust);border-right:1px solid #c7ac7e;padding-right:12px}
+/* The last page already has an end mark below the chapter actions. */
+[data-act=hall] .colophon{display:none}

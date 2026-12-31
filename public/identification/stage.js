@@ -14,7 +14,7 @@ const bios=['He was very young. His spectacles descended at regular intervals, a
  'His tie was perfectly straight. He had made three quite unnecessary adjustments to mine.',
  'A Scotland Yard man. From the way he greeted Poirot I gathered they had once been in a very tight corner together.'];
 const backgrounds=['shop','road','farm','gates','motor'];
-function stagePicture(s){return s.outcome==='dismissed'?'arrival/01':s.at===7?'discretion/sets':'identification/places'}
+function stagePicture(s){return s.outcome==='dismissed'?'arrival/01':s.at===7?'discretion/sets':s.at===8?'five-minutes/japp':'identification/places'}
 const sheets={};
 function prepare(id){
  if(!sheets[id]){

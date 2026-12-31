@@ -2,7 +2,8 @@ const $=id=>document.getElementById(id);
 const fourth=document.body.dataset.chapter==='grey';
 const fifth=document.body.dataset.chapter==='discretion';
 const sixth=document.body.dataset.chapter==='identification';
-const staged=fourth||fifth||sixth;
+const seventh=document.body.dataset.chapter==='five-minutes';
+const staged=fourth||fifth||sixth||seventh;
 const cup=document.body.dataset.chapter==='cup';
 const arrival=!staged&&!cup&&typeof showCompany==='function';
 const breakfast=!arrival&&!cup&&!staged;
@@ -21,12 +22,12 @@ const third=previous?.version===1&&previous.at===8&&!previous.expelled&&Array.is
   previous.parent===(continued?second.run??'original':undefined)?previous:null;
 const greyKey=third?'styles.grey.'+cupKey:'styles.grey.direct';
 const greyParent=third?(third.run??('first-'+String(third.parent))):undefined;
-const interview=fifth||sixth?saved(greyKey):null;
+const interview=fifth||sixth||seventh?saved(greyKey):null;
 const priorVisit=interview?.version===1&&interview.at===8&&interview.outcome==='return'&&
  (!linked||interview.journey===first.journey)&&interview.parent===greyParent&&interview.alive===(third?.alive??false)?interview:null;
 const visitParent=priorVisit?(priorVisit.run??('legacy-'+String(greyParent))):undefined;
 const visitKey=priorVisit?'styles.discretion.'+greyKey:'styles.discretion.direct';
-const fifthSave=sixth?saved(visitKey):null;
+const fifthSave=sixth||seventh?saved(visitKey):null;
 const visit=fifthSave?.version===1&&fifthSave.at===8&&fifthSave.outcome==='complete'&&
  Array.isArray(fifthSave.clues)&&(!linked||fifthSave.journey===first.journey)&&
  fifthSave.parent===visitParent&&fifthSave.alive===(priorVisit?.alive??false)?fifthSave:null;
@@ -35,21 +36,31 @@ const visit=fifthSave?.version===1&&fifthSave.at===8&&fifthSave.outcome==='compl
 function localCharges(s){
  return s?.history?.filter(e=>e.topic==='charge').length??s?.charges??0;
 }
-const earlier=[linked&&first,continued&&second,third,priorVisit,visit];
+const identificationKey=visit?'styles.identification.'+visitKey:'styles.identification.direct';
+const identificationParent=visit?(visit.run??('legacy-V-'+String(visitParent))):undefined;
+const vi=seventh?saved(identificationKey):null;
+const inquiry=vi?.version===1&&vi.at===8&&vi.outcome==='complete'&&Array.isArray(vi.clues)&&
+ ['delayed','urgent','imminent'].includes(vi.risk)&&(!linked||vi.journey===first.journey)&&
+ vi.parent===identificationParent&&vi.alive===(visit?.alive??false)?vi:null;
+const earlier=[linked&&first,continued&&second,third,priorVisit,visit,inquiry];
 const carried=Math.min(2,earlier.reduce((n,s)=>n+localCharges(s),0));
-const key=sixth?(visit?'styles.identification.'+visitKey:'styles.identification.direct'):fifth?visitKey:arrival?bookKey:cup?cupKey:fourth?greyKey:breakfastKey;
-const chapter=sixth?'A Question of Identification':fifth?'A Little Discretion':fourth?'The Little Grey Cells':arrival?'I Go to Styles':cup?'The Broken Cup':'Two Breakfasts';
-const number=sixth?'VI':fifth?'V':fourth?'IV':arrival?'I':cup?'III':'II';
+const key=seventh?(inquiry?'styles.minutes.'+identificationKey:'styles.minutes.direct'):sixth?identificationKey:fifth?visitKey:arrival?bookKey:cup?cupKey:fourth?greyKey:breakfastKey;
+const chapter=seventh?'Five Minutes':sixth?'A Question of Identification':fifth?'A Little Discretion':fourth?'The Little Grey Cells':arrival?'I Go to Styles':cup?'The Broken Cup':'Two Breakfasts';
+const number=seventh?'VII':sixth?'VI':fifth?'V':fourth?'IV':arrival?'I':cup?'III':'II';
 const suffix=standalone?'?standalone=1':'';
 const fileState=s=>{
  if(arrival)s.journey=Date.now();
  else if(linked)s.journey=first.journey;
- if(breakfast||cup||fourth||fifth)s.run=Date.now();
+ if(breakfast||cup||fourth||fifth||sixth||seventh)s.run=Date.now();
+ if(seventh&&inquiry){
+  s.parent=inquiry.run??('legacy-VI-'+String(identificationParent));
+  inherit(s,inquiry);
+ }
  if(sixth&&visit){
-  s.parent=visit.run??('legacy-V-'+String(visitParent));
+  s.parent=identificationParent;
   inherit(s,visit,linked?first:null);
  }
- if(fifth||sixth)s.charges=carried;
+ if(fifth||sixth||seventh)s.charges=carried;
  if(fifth&&priorVisit){
   s.parent=priorVisit.run??('legacy-'+String(greyParent));
   inherit(s,priorVisit,linked?first:null);
@@ -71,13 +82,13 @@ let available=false, pending=null;
 let stored=true, state=fileState(fresh()),last=Date.now(),idle=last;
 try{
  let prev=JSON.parse(localStorage.getItem(key));
- if(prev?.version===state.version&&(!linked||prev.journey===first.journey)&&(!(cup||staged)||(prev.parent===state.parent&&prev.alive===state.alive))&&Number.isInteger(prev.at)&&prev.at>=0&&prev.at<=8&&Array.isArray(prev.trail)&&(prev.trail.length===prev.at||prev.expelled&&prev.at===8||(fifth||sixth)&&prev.at===8&&prev.outcome==='dismissed'||fourth&&prev.at===8&&['exile','custody'].includes(prev.outcome)))state=prev;
+ if(prev?.version===state.version&&(!linked||prev.journey===first.journey)&&(!(cup||staged)||(prev.parent===state.parent&&prev.alive===state.alive))&&Number.isInteger(prev.at)&&prev.at>=0&&prev.at<=8&&Array.isArray(prev.trail)&&(prev.trail.length===prev.at||prev.expelled&&prev.at===8||(fifth||sixth||seventh)&&prev.at===8&&prev.outcome==='dismissed'||fourth&&prev.at===8&&['exile','custody'].includes(prev.outcome)))state=prev;
 }catch{stored=false}
 function caseCount(s){
  return s.outcome==='dismissed'?3:Math.min(2,carried+localCharges(s));
 }
-if(fifth||sixth)state.charges=caseCount(state);
-function save(){try{if((breakfast||fifth)&&!state.run)state.run=Date.now();localStorage.setItem(key,JSON.stringify(state))}catch{stored=false}}
+if(fifth||sixth||seventh)state.charges=caseCount(state);
+function save(){try{if((breakfast||fifth||sixth)&&!state.run)state.run=Date.now();localStorage.setItem(key,JSON.stringify(state))}catch{stored=false}}
 function clock(){
  const now=Date.now();
  if(!document.hidden&&state.at<8&&now-idle<60000)state.ms+=Math.min(1000,Math.max(0,now-last));
@@ -92,7 +103,7 @@ for(let j=0;j<23;j++){
 }
 function promptLead(){
  const s=state,lv=nudge(s),cue=$('cue');cue.hidden=!lv;cue.dataset.level=lv;
- if(lv)cue.textContent=(sixth&&s.reply?departures[s.at].cues:pulls[s.at])[lv-1];
+ if(lv)cue.textContent=seventh?promptVII(s,lv):(sixth&&s.reply?departures[s.at].cues:pulls[s.at])[lv-1];
  [...$('moves').children].forEach((b,i)=>{
    // Never mark either consequential decision as the preferred one.
    b.classList.toggle('strong',lv>=2 && (sixth&&s.reply?!i:lv===3||!breakfast||[4,7].includes(s.at)||!i));
@@ -125,7 +136,7 @@ function render(scroll=false){
   setTimeout(()=>{if(room.isConnected)while(room.previousElementSibling)room.previousElementSibling.remove()},700);
  }
  $('place').textContent=staged&&done&&['exile','custody','dismissed'].includes(s.outcome)?endTitle(s):place;
- document.querySelector('time').textContent=hour;
+ document.querySelector('time').textContent=seventh?hourVII(s):hour;
  document.querySelector('.colophon').hidden=!done;
  let out=$('passage');out.className=done?'end':s.aside?'incident':s.at>0?'cont':'';
  if(s.expelled){
@@ -149,9 +160,9 @@ function render(scroll=false){
  }
  if(scroll&&!matchMedia('(prefers-reduced-motion: reduce)').matches)out.animate([{opacity:.3,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:280,easing:'ease-out'});
  $('moves').replaceChildren();
- if(done&&!s.expelled&&!sixth&&(!fifth||s.outcome==='complete')&&(!fourth||s.outcome==='return')){
-  const next=document.createElement('button');next.textContent=fifth?'Continue to A Question of Identification →':fourth?'Continue to A Little Discretion →':cup?'Continue to The Little Grey Cells →':arrival?'Continue to Two Breakfasts →':'Continue to The Broken Cup →';
-  next.onclick=()=>{save();location.assign(fifth?'/identification/'+suffix:fourth?'/discretion/'+suffix:cup?'/grey-cells/'+suffix:arrival?'/two-breakfasts/':'/broken-cup/'+suffix)};$('moves').appendChild(next);
+ if(done&&!s.expelled&&!seventh&&(!sixth||s.outcome==='complete')&&(!fifth||s.outcome==='complete')&&(!fourth||s.outcome==='return')){
+  const next=document.createElement('button');next.textContent=sixth?'Continue to Five Minutes →':fifth?'Continue to A Question of Identification →':fourth?'Continue to A Little Discretion →':cup?'Continue to The Little Grey Cells →':arrival?'Continue to Two Breakfasts →':'Continue to The Broken Cup →';
+  next.onclick=()=>{save();location.assign(sixth?'/five-minutes/'+suffix:fifth?'/identification/'+suffix:fourth?'/discretion/'+suffix:cup?'/grey-cells/'+suffix:arrival?'/two-breakfasts/':'/broken-cup/'+suffix)};$('moves').appendChild(next);
  }
  options(s).forEach((label,i)=>{
   const b=document.createElement('button');b.textContent=label;
@@ -189,8 +200,8 @@ function takeTurn(s,input){
   return false;
  }
  if(!charge){act(s,input);return !!raw&&Object.keys(data).length===0}
- // V and VI use the running total in their own dialogue and endings.
- if(fifth||sixth){act(s,input);return false}
+ // V–VII use the running total in their own dialogue and endings.
+ if(fifth||sixth||seventh){act(s,input);return false}
  if(count===2){
   s.history.push({at:s.at,main:true,text:reading(s),action:''},{at:s.at,action:raw,topic:'charge',text:'I had no evidence to offer.'});
   s.outcome='dismissed';s.expelled=true;s.at=8;s.aside=null;
@@ -210,7 +221,7 @@ function takeTurn(s,input){
 function play(input){
  cancelReply();
  clock();
- const request=takeTurn(state,input)&&available&&$('improvise').checked&&input.length>=2;
+ const request=takeTurn(state,input)&&!(seventh&&state.at===7)&&available&&$('improvise').checked&&input.length>=2;
  $('action').value='';save();render(true);
  if(request&&state.aside)improvise(state);
 }
@@ -224,7 +235,7 @@ async function improvise(s){
  if(line)line.textContent='There was a short silence…';
  try{
   const response=await fetch('/api/aside',{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({chapter:sixth?'identification':fifth?'discretion':fourth?'grey':arrival?'arrival':cup?'cup':'breakfast',scene:s.at,action:aside.action}),signal:controller.signal});
+   body:JSON.stringify({chapter:seventh?'minutes':sixth?'identification':fifth?'discretion':fourth?'grey':arrival?'arrival':cup?'cup':'breakfast',scene:seventh?voiceVII(s):s.at,action:aside.action}),signal:controller.signal});
   if(response.status!==200)return;
   const data=await response.json();
   if(pending!==controller||s!==state||s.aside!==aside||controller.signal.aborted)return;
@@ -262,7 +273,7 @@ $('modal').onclick=e=>{if(e.target===$('modal'))hide()};
 $('close').onclick=hide;
 function journal(){
  let records=state.history.slice();
- if(state.at<8&&!state.reply)records.push({at:state.at,text:reading(state),main:true,action:''});
+ if(state.at<8&&!state.reply&&!(seventh&&state.waiting))records.push({at:state.at,text:reading(state),main:true,action:''});
  else if(state.at===8)records.push({at:8,text:state.expelled?sentAway:ending(state),main:true,action:''});
  let content='<p class="cap">Chapter '+number+' · '+chapter+'</p>';
  for(let i=0;i<=state.at;i++){
@@ -287,18 +298,19 @@ $('notes').onclick=()=>{
  $('journal').onclick=journal;$('back').onclick=hide;
 };
 function restart(){
- pop('Begin again?','<div class="prose"><p>This will replace '+(arrival?'all six chapters of this playthrough and their notebooks':breakfast?'Chapters II to VI of this playthrough and their notebooks':sixth?'this chapter and its notebook':'this chapter and all that follow it in this playthrough')+' on this device.</p></div><button id="back" class="primary">Keep my account</button><button id="reset" class="plain">Start over</button>');
+ pop('Begin again?','<div class="prose"><p>This will replace '+(arrival?'all seven chapters of this playthrough and their notebooks':breakfast?'Chapters II to VII of this playthrough and their notebooks':seventh?'this chapter and its notebook':'this chapter and all that follow it in this playthrough')+' on this device.</p></div><button id="back" class="primary">Keep my account</button><button id="reset" class="plain">Start over</button>');
  $('back').onclick=hide;$('reset').onclick=()=>{cancelReply();state=fileState(fresh());$('action').value='';hide();save();render(true)};
 }
 $('menuBtn').onclick=()=>{
- const premise=sixth?'You are Captain Hastings. Two honest people have seen Alfred Inglethorp in different places at the same time.':fifth?'You are Captain Hastings. Alfred Inglethorp has just come home. Poirot is listening.':fourth?'You are Captain Hastings. An old friend has just asked to see the soles of your shoes.':cup?'You are Captain Hastings. Two sounds, a moment apart. What happened in Emily’s room before dawn?':arrival?'You are Captain Hastings, on leave from the Front. You’ve known the house since boyhood. How well do you know the people who live in it?':'You are Captain Hastings, a guest at Styles Court. Dorcas has counted seven letters. You have six.';
- const help=sixth?'Question the witnesses. Examine the scene or consult Poirot in private.':fifth?'Examine a detail, question a witness or consult Poirot privately. A bluff may draw a correction.':fourth?'Touch Poirot and the objects around him. When he asks for your account, you can show him an entry from your notebook.':cup?'Touch a face to get acquainted or a magnifying glass to examine an object. A tick means you’ve looked closely. Try typing a suspicion in private before you risk an accusation.':arrival?'Touch a portrait to meet someone. Use a magnifying glass to look closer. A tick marks discoveries in your notebook.':'Touch a magnifying glass to examine something. A tick marks a closer look. You can return to any marked object in the scene.';
+ const premise=seventh?'You are Captain Hastings. Poirot has asked for time. Inspector Japp would like a reason to grant it.':sixth?'You are Captain Hastings. Two honest people have seen Alfred Inglethorp in different places at the same time.':fifth?'You are Captain Hastings. Alfred Inglethorp has just come home. Poirot is listening.':fourth?'You are Captain Hastings. An old friend has just asked to see the soles of your shoes.':cup?'You are Captain Hastings. Two sounds, a moment apart. What happened in Emily’s room before dawn?':arrival?'You are Captain Hastings, on leave from the Front. You’ve known the house since boyhood. How well do you know the people who live in it?':'You are Captain Hastings, a guest at Styles Court. Dorcas has counted seven letters. You have six.';
+ const help=seventh?'Look along the table and touch a face or a magnifying glass. Looking and reading cost you nothing. Keeping the inspector waiting with interruptions may try his patience.':sixth?'Question the witnesses. Examine the scene or consult Poirot in private.':fifth?'Examine a detail, question a witness or consult Poirot privately. A bluff may draw a correction.':fourth?'Touch Poirot and the objects around him. When he asks for your account, you can show him an entry from your notebook.':cup?'Touch a face to get acquainted or a magnifying glass to examine an object. A tick means you’ve looked closely. Try typing a suspicion in private before you risk an accusation.':arrival?'Touch a portrait to meet someone. Use a magnifying glass to look closer. A tick marks discoveries in your notebook.':'Touch a magnifying glass to examine something. A tick marks a closer look. You can return to any marked object in the scene.';
  const one='<a class="plain toChapter" href="/">Chapter I · I Go to Styles</a>';
  const two='<a class="plain toChapter" href="/two-breakfasts/'+suffix+'">Chapter II · Two Breakfasts</a>';
  const three='<a class="plain toChapter" href="/broken-cup/'+suffix+'">Chapter III · The Broken Cup</a>';
  const four='<a class="plain toChapter" href="/grey-cells/'+suffix+'">Chapter IV · The Little Grey Cells</a>';
  const five='<a class="plain toChapter" href="/discretion/'+suffix+'">Chapter V · A Little Discretion</a>';
- const navigation=sixth?one+two+three+four+five:fifth?one+two+three+four:fourth?one+two+three:arrival?two:cup?one+two:one+(state.at===8&&!state.expelled?three:'');
+ const six='<a class="plain toChapter" href="/identification/'+suffix+'">Chapter VI · A Question of Identification</a>';
+ const navigation=seventh?one+two+three+four+five+six:sixth?one+two+three+four+five:fifth?one+two+three+four:fourth?one+two+three:arrival?two:cup?one+two:one+(state.at===8&&!state.expelled?three:'');
  pop(chapter,'<div class="cap">Chapter '+number+' · About five minutes</div><div class="prose"><p>'+premise+'</p><p>'+help+' Choose a line, or type an action of your own. A third unsupported accusation across the whole investigation ends your visit. Private suspicions are safe.</p></div><p class="small">An original variation on Agatha Christie’s <i>The Mysterious Affair at Styles</i>. The chapter uses written responses and recognises a range of typed actions. '+(available?'With improvisation on, unfamiliar typed actions and a short description of the scene go to Google Gemini. Untick the box to play locally. Keep personal details out of your commands. ':'')+(stored?'Your notebook is saved in this browser.':'This browser is blocking local saves.')+'</p><button class="primary" id="back">Return to Styles</button><button class="plain" id="journal">Read my account</button><button class="plain" id="restart">Begin again</button>'+navigation);
  $('back').onclick=hide;$('journal').onclick=journal;$('restart').onclick=restart
 };

@@ -41,3 +41,11 @@ Hastings leads the questioning. Consult Poirot during the interview or debrief a
 Continue from the end of Chapter V or start at `/identification/`. The ordinary interviews establish the alibi. Questioning technique, independent corroboration and the account given to Poirot decide how close Japp is to arresting Alfred. The saved `risk` is `imminent`, `urgent` or `delayed`. A typed deduction is recorded separately from the proof supporting it. The optional Gemini aside cannot change the evidence, the report or the police response.
 
 Across Chapters I–VI the reader counts unsupported charges in the current playthrough. A second earns a warning. A third ends the visit. Retracting an accusation may mend a relationship but does not erase the entry. Replaying a chapter keeps earlier charges and replaces that chapter’s choices. Old saves retain recorded charges up to a final warning. Standalone saves follow their own history.
+
+## Chapter VII · Five Minutes
+
+Continue from a successful Chapter VI or open `/five-minutes/` directly. Earlier saves without a Chapter VI run ID are supported. The linked investigation selects Japp’s opening, Emily’s timeline, Hastings’s evidence and the cumulative warning count. A fresh standalone chapter starts at the gates with an unverified alibi.
+
+The drawing room is one 3:1 miniature. Swipe or drag, use the arrows, or tab to a character. Reading, inspecting, and consulting Poirot cannot weaken the case. Japp’s decision depends on the Chapter VI investigation, verifiable testimony, and interruptions. The chapter records the decision in `arrest` (delay, question, arrest), a breach of confidence in `disclosed`, the hidden inference and reactions in the notebook, and any departure from the corridor post in `strayed`. Gemini may improvise an aside only. The corridor stays local.
+
+Run `node --test tests/*.test.js` for the reader, story and aside tests.

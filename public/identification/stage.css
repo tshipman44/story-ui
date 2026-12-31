@@ -23,3 +23,5 @@
 .can-leave #moves button:first-child{border-color:var(--deep)}
 .can-leave #moves button:first-child:before{display:none}
 .can-leave #moves button:first-child:after{content:'→';margin-left:auto;font-size:1.15em}
+
+[data-act=motor] #stage,[data-act=motor] .room{background:url(/five-minutes/japp.webp) center/cover!important}
