@@ -9,7 +9,16 @@ const arrival=!staged&&!cup&&typeof showCompany==='function';
 const breakfast=!arrival&&!cup&&!staged;
 const bookKey='styles.arrival.v1';
 const standalone=new URLSearchParams(location.search).has('standalone');
-function saved(id){try{return JSON.parse(localStorage.getItem(id))}catch{return null}}
+// Review deployment only. Use an in-memory previous interview for each opening.
+const sample=seventh&&new URLSearchParams(location.search).get('opening');
+const review=['imminent','urgent','delayed'].includes(sample);
+function saved(id){
+ if(review){
+  if(id!=='styles.identification.direct')return null;
+  const clues=sample==='delayed'?['voice','love','girls','walk','hat']:sample==='urgent'?['girls','walk']:['walk'];
+  return {version:1,at:8,outcome:'complete',alive:false,clues,risk:sample,report:'alibi',willing:sample==='delayed'};
+ }
+ try{return JSON.parse(localStorage.getItem(id))}catch{return null}}
 const first=saved(bookKey);
 const linked=!arrival&&first?.at===8&&!first.expelled&&!standalone;
 const breakfastKey=linked?'styles.breakfast.linked':'styles.breakfast.v4';
@@ -81,14 +90,14 @@ const paras=x=>x.split('\n').filter(Boolean).map(p=>'<p>'+html(p)+'</p>').join('
 let available=false, pending=null;
 let stored=true, state=fileState(fresh()),last=Date.now(),idle=last;
 try{
- let prev=JSON.parse(localStorage.getItem(key));
+ let prev=review?null:JSON.parse(localStorage.getItem(key));
  if(prev?.version===state.version&&(!linked||prev.journey===first.journey)&&(!(cup||staged)||(prev.parent===state.parent&&prev.alive===state.alive))&&Number.isInteger(prev.at)&&prev.at>=0&&prev.at<=8&&Array.isArray(prev.trail)&&(prev.trail.length===prev.at||prev.expelled&&prev.at===8||(fifth||sixth||seventh)&&prev.at===8&&prev.outcome==='dismissed'||fourth&&prev.at===8&&['exile','custody'].includes(prev.outcome)))state=prev;
 }catch{stored=false}
 function caseCount(s){
  return s.outcome==='dismissed'?3:Math.min(2,carried+localCharges(s));
 }
 if(fifth||sixth||seventh)state.charges=caseCount(state);
-function save(){try{if((breakfast||fifth||sixth)&&!state.run)state.run=Date.now();localStorage.setItem(key,JSON.stringify(state))}catch{stored=false}}
+function save(){if(review)return;try{if((breakfast||fifth||sixth)&&!state.run)state.run=Date.now();localStorage.setItem(key,JSON.stringify(state))}catch{stored=false}}
 function clock(){
  const now=Date.now();
  if(!document.hidden&&state.at<8&&now-idle<60000)state.ms+=Math.min(1000,Math.max(0,now-last));
@@ -311,7 +320,7 @@ $('menuBtn').onclick=()=>{
  const five='<a class="plain toChapter" href="/discretion/'+suffix+'">Chapter V · A Little Discretion</a>';
  const six='<a class="plain toChapter" href="/identification/'+suffix+'">Chapter VI · A Question of Identification</a>';
  const navigation=seventh?one+two+three+four+five+six:sixth?one+two+three+four+five:fifth?one+two+three+four:fourth?one+two+three:arrival?two:cup?one+two:one+(state.at===8&&!state.expelled?three:'');
- pop(chapter,'<div class="cap">Chapter '+number+' · About five minutes</div><div class="prose"><p>'+premise+'</p><p>'+help+' Choose a line, or type an action of your own. A third unsupported accusation across the whole investigation ends your visit. Private suspicions are safe.</p></div><p class="small">An original variation on Agatha Christie’s <i>The Mysterious Affair at Styles</i>. The chapter uses written responses and recognises a range of typed actions. '+(available?'With improvisation on, unfamiliar typed actions and a short description of the scene go to Google Gemini. Untick the box to play locally. Keep personal details out of your commands. ':'')+(stored?'Your notebook is saved in this browser.':'This browser is blocking local saves.')+'</p><button class="primary" id="back">Return to Styles</button><button class="plain" id="journal">Read my account</button><button class="plain" id="restart">Begin again</button>'+navigation);
+ pop(chapter,'<div class="cap">Chapter '+number+' · About five minutes</div><div class="prose"><p>'+premise+'</p><p>'+help+' Choose a line, or type an action of your own. A third unsupported accusation across the whole investigation ends your visit. Private suspicions are safe.</p></div><p class="small">An original variation on Agatha Christie’s <i>The Mysterious Affair at Styles</i>. The chapter uses written responses and recognises a range of typed actions. '+(available?'With improvisation on, unfamiliar typed actions and a short description of the scene go to Google Gemini. Untick the box to play locally. Keep personal details out of your commands. ':'')+(review?'Opening preview. Your notes last until you refresh.':stored?'Your notebook is saved in this browser.':'This browser is blocking local saves.')+'</p><button class="primary" id="back">Return to Styles</button><button class="plain" id="journal">Read my account</button><button class="plain" id="restart">Begin again</button>'+navigation);
  $('back').onclick=hide;$('journal').onclick=journal;$('restart').onclick=restart
 };
 render();
