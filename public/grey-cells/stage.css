@@ -1,0 +1,75 @@
+/* Small stage. Set, actor and inspection areas always share a coordinate system. */
+#scene{container-type:size;display:grid;place-items:center;background:#311d11}
+#scene .room{filter:blur(13px) brightness(.47);inset:-18px}
+#scene .title{top:6%;pointer-events:none;z-index:2}
+#scene h1{font-size:clamp(2rem,7.8cqw,5rem);padding:6px 0 8px}
+#stage{position:absolute;top:54%;left:50%;width:min(100cqw,111cqh);aspect-ratio:3/2;transform:translate(-50%,-50%);isolation:isolate;background-size:cover;box-shadow:0 7px 34px #160b066b}
+[data-location=street] #stage{background-image:url(window.webp)}
+[data-location=inside] #stage{background-image:url(room.webp);animation:enter .55s steps(9) both}
+#stage:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 15%,#ffdd8922 38%,transparent 65%);opacity:.54;animation:daylight 14s ease-in-out infinite alternate;pointer-events:none}
+@keyframes daylight{to{opacity:.11}}
+#actor{position:absolute;width:39%;aspect-ratio:1;bottom:23.3%;left:30.5%;overflow:hidden;isolation:isolate}
+#puppet{display:block;position:absolute;inset:0 0 -2%;aspect-ratio:1;background-image:url(poirot.webp);background-repeat:no-repeat;background-size:400% 300%;filter:drop-shadow(3px 3px 4px #1c0a024a)}
+[data-location=inside] #actor{width:44%;left:28%;bottom:23.1%}
+#actor:focus-visible,#objects button:focus-visible,#who:focus-visible{outline:2px solid #ffe5ad}
+#objects button{position:absolute;cursor:zoom-in;border-radius:24%}
+#objects button span{position:absolute;display:grid;place-items:center;right:0;bottom:5%;width:clamp(24px,4.4cqw,36px);aspect-ratio:1;border-radius:50%;background:linear-gradient(140deg,#fff4d6,#e4bd77);color:#392110;border:1px solid #6d4624;box-shadow:0 2px 6px #2d170c8a,0 0 0 1px #f1d29c;pointer-events:none;transition:transform .18s}
+#objects .icon{width:65%;height:65%;stroke-width:2.1}
+#objects button:hover span{transform:scale(1.14)}
+#objects button[data-seen=true] span{background:var(--deep);color:#ffe3ae}
+#objects [data-key=case] span{right:24%;bottom:0}
+#objects [data-key=geranium] span{right:auto;left:0}
+#objects [data-key=boots]{background:url(/broken-cup/details.webp) 100% 0/300% 200%;border-radius:6px;outline:1px solid #f9dca3;border:1px solid #684127;box-shadow:0 2px 5px #17070199;transform:rotate(4deg);width:clamp(39px,11cqw,69px)!important;height:auto!important;aspect-ratio:1;top:auto!important;left:auto!important;bottom:7%;right:6%}
+#objects [data-key=boots] span{bottom:-16%;right:-19%}
+#objects [data-key=wax] span{right:-4%;bottom:15%}
+#who{position:absolute;left:50%;top:106%;transform:translateX(-50%) rotate(-1.5deg);color:#402614;background:linear-gradient(100deg,#e8d09b,#fff5d8,#eed8aa);border-radius:4px;border:1px solid #7e5328;outline:1px solid #f3ddaf;box-shadow:1px 5px 13px #2116077a;padding:4px 16px;font:italic clamp(.94rem,2.6cqw,1.32rem) Lora,serif;white-space:nowrap}
+#who:before{content:"";position:absolute;inset:-9px 0}
+#who span{color:#8d3528}
+#scene[data-location=finish] .room{filter:none;inset:0}
+#papers{display:flex;width:100%;align-items:center;gap:9px;font:italic 1rem Lora,serif;margin-top:14px;min-height:44px;color:var(--rust);text-align:left}
+#papers span{font-size:1.36rem}
+#papers:not([hidden])~#moves{margin-top:8px}
+#body .cap{margin:0 0 14px}
+#body .prose{margin:10px 0}
+.study{width:100%;aspect-ratio:1.9;border-radius:6px;box-shadow:0 2px 8px #311a1036;margin-bottom:18px;background-size:300% auto;background-repeat:no-repeat;transition:background-size .54s steps(7)}
+.study.near{background-size:393% auto}
+.study.boot{aspect-ratio:1.2;background:url(/broken-cup/details.webp) 100% 0 / 300% auto}
+.study.boot.near{background-size:337% auto;background-position:96% 13%}
+.portraitStill{background:url(/broken-cup/details.webp) 100% 100% / 300% 200%;width:min(160px,27svh);aspect-ratio:1;border-radius:50%;margin:auto auto 18px;outline:3px solid #c69e54}
+@container (aspect-ratio > 1/1){
+ #scene .title{top:4.5%}
+ #scene .title svg{display:none}
+ #scene h1{font-size:6cqh}
+ #stage{width:103cqh;top:54%}
+ #who{top:93%}
+}
+@media(max-width:900px){
+ #scene{height:min(77.5vw,49svh);min-height:236px}
+ #scene .title{top:5%;width:100%;inset-inline:0}
+ #scene h1{font-size:clamp(1.43rem,6.5cqw,2rem);padding:1px 0;max-width:none}
+ #stage{width:min(100cqw,120cqh);top:60%}
+ #who{font-size:.79rem;padding:2px 9px;top:auto;bottom:4.2%}
+ #objects [data-key=wax] span{bottom:35%;right:-6%}
+ #objects [data-key=wax]{height:15%!important}
+ #objects button span{width:23px}
+ #scene .border{inset:8px}
+ #scene .eyebrow{font-size:.63rem}
+ #scene .colophon{position:absolute;inset:auto 0 7%;width:100%}
+ #scene[data-location=inside] #who{left:20%;bottom:5%}
+ #scene[data-location=inside] #objects [data-key=photograph] span{right:-7%;bottom:36%}
+ #scene[data-location=inside] #objects [data-key=toast] span{right:1%;bottom:12%}
+ #scene[data-location=inside] #objects [data-key=case] span{right:28%}
+}
+@media(max-width:900px) and (max-height:510px){#scene{height:210px;min-height:0}#scene h1{font-size:1.25rem}#scene .title{top:4%}#stage{width:116cqh;top:61%}}
+@media(prefers-reduced-motion:reduce){#stage:after{animation:none!important}}
+#puppet{top:2.6%;bottom:auto;width:100%}
+.frame{position:relative;margin:0 auto 16px;aspect-ratio:1.14;width:min(96%,280px);transform-style:preserve-3d;transition:transform .55s steps(8);border:5px solid #a97339;border-radius:5px;box-shadow:0 3px 9px #4e2f1c44}
+.frame.near{transform:rotateY(180deg)}
+.frame>div{position:absolute;inset:0;backface-visibility:hidden}
+.frame .front{background:url(room.webp) 1% 91%/420% auto}
+.frame .verso{display:grid;place-items:center;transform:rotateY(180deg);background:#edd4a9 url(/breakfast/grain.svg);font:italic 1.32rem/1.5 Lora,serif;text-align:center;color:#433c34;box-shadow:inset 0 0 13px #9060306b}
+.frame .verso i{transform:rotate(-4deg)}
+#arrival{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);display:grid;justify-items:center}
+#arrival .alfred,.portraitStill.alfred{display:block;width:min(19vw,26svh,210px);min-width:78px;aspect-ratio:1;border-radius:50%;background:url(/arrival/cast.webp) 50% 50%/300% 300%;outline:3px solid #dfb971;box-shadow:0 6px 16px #351f13aa}
+#arrival .name{background:#f8e5ba;color:#432813;padding:3px 12px;border-radius:3px;font:italic clamp(.84rem,1.6vw,1.2rem) Lora;transform:rotate(-2deg);margin-top:-7px;white-space:nowrap}
+@media(max-width:900px){#arrival{top:56%}#arrival .alfred{width:min(24vw,13svh)}#who{bottom:4.7%}}

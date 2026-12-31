@@ -2,7 +2,7 @@
 
 The production entry point is `index.html`. Chapter I, *I Go to Styles*, adapts the [opening of the novel](https://www.gutenberg.org/files/863/863-h/863-h.htm) with new dialogue and optional confidences. Its cast and story live in `public/arrival/`. The final page continues to Chapter II at `/two-breakfasts/`. This second chapter is an original variation.
 
-The three chapters share the reader, styles and licensed fonts from `public/breakfast/`. Saves are browser-local. The first chapter’s choices can alter the transition but never decide the second chapter’s ending. Original standalone saves remain accessible at `/two-breakfasts/?standalone=1`.
+The four chapters share the reader, styles and licensed fonts from `public/breakfast/`. Saves are browser-local. The first chapter’s choices can alter the transition but never decide the second chapter’s ending. Original standalone saves remain accessible at `/two-breakfasts/?standalone=1`.
 
  The previous React source and `/api/play` handler are retained for the earlier project. This chapter makes no requests to the legacy API or Supabase.
 
@@ -23,3 +23,9 @@ The function limits input and output size, checks browser origin, times out afte
 Continue from the final page of Chapter II or open `/broken-cup/` to try the investigation. A direct visit with no completed Chapter II uses the ordinary timeline. The reader restores the matching Chapter II outcome from this browser and keeps the alternate route private. Use the same browser and deployment for all three chapters. The standalone Chapter II link preserves its separate history.
 
 The bedroom is a single 3:2 miniature. The three focus areas in `public/broken-cup/room.css` match the composition of `floor.webp`. You can examine the objects again without spending a turn. Compare the evidence, decide how to question Lawrence, then choose what to tell John. The saved report and Lawrence’s confidence are separate, so a later chapter can distinguish what Hastings knows from what he has told the family.
+
+## Chapter IV · The Little Grey Cells
+
+Continue from Chapter III in the same browser and deployment to bring your evidence and confidences to Leastways Cottage. Opening `/grey-cells/` without a previous investigation starts with the ordinary timeline and a shorter notebook. A new Chapter III report starts a new interview.
+
+The two sets and twelve poses use the same reader as the previous chapters. Use the scene controls to examine a detail without spending a turn. The notebook lets Hastings choose which piece of evidence to discuss. Reduced motion holds a single pose for each reaction.

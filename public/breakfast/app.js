@@ -1,23 +1,33 @@
 const $=id=>document.getElementById(id);
+const fourth=document.body.dataset.chapter==='grey';
 const cup=document.body.dataset.chapter==='cup';
-const arrival=!cup&&typeof showCompany==='function';
-const breakfast=!arrival&&!cup;
+const arrival=!fourth&&!cup&&typeof showCompany==='function';
+const breakfast=!arrival&&!cup&&!fourth;
 const bookKey='styles.arrival.v1';
 const standalone=new URLSearchParams(location.search).has('standalone');
 function saved(id){try{return JSON.parse(localStorage.getItem(id))}catch{return null}}
 const first=saved(bookKey);
 const linked=!arrival&&first?.at===8&&!standalone;
 const breakfastKey=linked?'styles.breakfast.linked':'styles.breakfast.v4';
-const second=cup?saved(breakfastKey):null;
+const second=(cup||fourth)?saved(breakfastKey):null;
 const continued=second?.version===4&&second.at===8&&typeof second.alive==='boolean'&&(!linked||second.journey===first.journey);
-const key=arrival?bookKey:cup?(continued?'styles.cup.'+breakfastKey:'styles.cup.direct'):breakfastKey;
-const chapter=arrival?'I Go to Styles':cup?'The Broken Cup':'Two Breakfasts';
-const number=arrival?'I':cup?'III':'II';
+const cupKey=continued?'styles.cup.'+breakfastKey:'styles.cup.direct';
+const previous=fourth?saved(cupKey):null;
+const third=previous?.version===1&&previous.at===8&&Array.isArray(previous.clues)&&
+  (!linked||previous.journey===first.journey)&&previous.alive===(continued?second.alive:false)&&
+  previous.parent===(continued?second.run??'original':undefined)?previous:null;
+const key=arrival?bookKey:cup?cupKey:fourth?(third?'styles.grey.'+cupKey:'styles.grey.direct'):breakfastKey;
+const chapter=fourth?'The Little Grey Cells':arrival?'I Go to Styles':cup?'The Broken Cup':'Two Breakfasts';
+const number=fourth?'IV':arrival?'I':cup?'III':'II';
 const suffix=standalone?'?standalone=1':'';
 const fileState=s=>{
  if(arrival)s.journey=Date.now();
  else if(linked)s.journey=first.journey;
- if(breakfast)s.run=Date.now();
+ if(breakfast||cup)s.run=Date.now();
+ if(fourth&&third){
+  s.parent=third.run??('first-'+String(third.parent));
+  inherit(s,third);
+ }
  if(cup&&continued){
   s.parent=second.run??'original';
   s.alive=second.alive;
@@ -31,7 +41,7 @@ let available=false, pending=null;
 let stored=true, state=fileState(fresh()),last=Date.now(),idle=last;
 try{
  let prev=JSON.parse(localStorage.getItem(key));
- if(prev?.version===state.version&&(!linked||prev.journey===first.journey)&&(!cup||(prev.parent===state.parent&&prev.alive===state.alive))&&Number.isInteger(prev.at)&&prev.at>=0&&prev.at<=8&&Array.isArray(prev.trail)&&prev.trail.length===prev.at)state=prev;
+ if(prev?.version===state.version&&(!linked||prev.journey===first.journey)&&(!(cup||fourth)||(prev.parent===state.parent&&prev.alive===state.alive))&&Number.isInteger(prev.at)&&prev.at>=0&&prev.at<=8&&Array.isArray(prev.trail)&&(prev.trail.length===prev.at||fourth&&prev.at===8&&['exile','custody'].includes(prev.outcome)))state=prev;
 }catch{stored=false}
 function save(){try{if(breakfast&&!state.run)state.run=Date.now();localStorage.setItem(key,JSON.stringify(state))}catch{stored=false}}
 function clock(){
@@ -57,16 +67,17 @@ function promptLead(){
 function render(scroll=false){
  const s=state,done=s.at===8;
  const [name,place,hour,img,which]=rooms[s.at];
- const picture=cup?img:arrival?'arrival/'+img:'breakfast/'+(done&&!s.alive?7:img);
+ const picture=fourth?stagePicture(s):cup?img:arrival?'arrival/'+img:'breakfast/'+(done&&!s.alive?7:img);
  if(cup)rooms[0][4]=s.alive?[0,3]:[0];
- if(!breakfast)showCompany(s);
+ if(arrival||cup)showCompany(s);
+ if(fourth)showStage(s);
  if(cup)showFloor(s);
  if($('set').dataset.src!==String(picture)){
   const room=document.createElement('div');room.className='room';room.style.backgroundImage='url(/'+picture+'.webp)';
   $('set').dataset.src=picture;$('set').appendChild(room);
   setTimeout(()=>{if(room.isConnected)while(room.previousElementSibling)room.previousElementSibling.remove()},700);
  }
- $('place').textContent=place;
+ $('place').textContent=fourth&&done&&s.outcome!=='return'?endTitle(s):place;
  document.querySelector('time').textContent=hour;
  if(breakfast)$('object').hidden=done;
  document.querySelector('.colophon').hidden=!done;
@@ -74,7 +85,7 @@ function render(scroll=false){
   $('art').innerHTML=prop(which);$('inspectName').textContent=(s.examined?'Revisit ':'Inspect ')+objects[which][0];
  }
  let out=$('passage');out.className=done?'end':s.aside?'incident':s.at>0?'cont':'';
- if(done)out.innerHTML='<h2>'+(arrival?'At the lodge gates':cup?'A voice from above':s.alive?'The second egg':'An empty place')+'</h2>'+paras(ending(s));
+ if(done)out.innerHTML='<h2>'+(fourth?endTitle(s):arrival?'At the lodge gates':cup?'A voice from above':s.alive?'The second egg':'An empty place')+'</h2>'+paras(ending(s));
  else if(s.aside)out.innerHTML='<q>'+html(s.aside.action)+'</q>'+paras(s.aside.text)+'<details><summary>Reread the scene</summary>'+paras(reading(s))+'</details>';
  else out.innerHTML=paras(reading(s));
  if(cup)showReaction(s,out);
@@ -86,9 +97,9 @@ function render(scroll=false){
  }
  if(scroll&&!matchMedia('(prefers-reduced-motion: reduce)').matches)out.animate([{opacity:.3,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:280,easing:'ease-out'});
  $('moves').replaceChildren();
- if(done&&!cup){
-  const next=document.createElement('button');next.textContent=arrival?'Continue to Two Breakfasts →':'Continue to The Broken Cup →';
-  next.onclick=()=>{save();location.assign(arrival?'/two-breakfasts/':'/broken-cup/'+suffix)};$('moves').appendChild(next);
+ if(done&&!fourth){
+  const next=document.createElement('button');next.textContent=cup?'Continue to The Little Grey Cells →':arrival?'Continue to Two Breakfasts →':'Continue to The Broken Cup →';
+  next.onclick=()=>{save();location.assign(cup?'/grey-cells/'+suffix:arrival?'/two-breakfasts/':'/broken-cup/'+suffix)};$('moves').appendChild(next);
  }
  options(s).forEach((label,i)=>{
   const b=document.createElement('button');b.textContent=label;
@@ -123,7 +134,7 @@ async function improvise(s){
  if(line)line.textContent='There was a short silence…';
  try{
   const response=await fetch('/api/aside',{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({chapter:arrival?'arrival':cup?'cup':'breakfast',scene:s.at,action:aside.action}),signal:controller.signal});
+   body:JSON.stringify({chapter:fourth?'grey':arrival?'arrival':cup?'cup':'breakfast',scene:s.at,action:aside.action}),signal:controller.signal});
   if(response.status!==200)return;
   const data=await response.json();
   if(pending!==controller||s!==state||s.aside!==aside||controller.signal.aborted)return;
@@ -195,21 +206,22 @@ function journal(){
 }
 $('notes').onclick=()=>{
  const content=state.clues.slice().reverse().map(k=>'<div class="entry"><h3>'+evidence[k][0]+'</h3>'+paras(evidence[k][1])+'</div>').join('');
- pop('My notebook',(!breakfast?castList():'')+(cup?privateNotes(state):'')+(content||(!breakfast?'':'<div class="prose"><p>I have yet to put pencil to paper.</p></div>'))+'<button class="primary" id="journal">Read my account</button><button class="plain" id="back">Back to Styles</button>');
- if(!breakfast)document.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>meet(Number(b.dataset.person),true));
+ pop('My notebook',(fourth?caseNotes(state):!breakfast?castList():'')+(cup?privateNotes(state):'')+(content||(!breakfast?'':'<div class="prose"><p>I have yet to put pencil to paper.</p></div>'))+'<button class="primary" id="journal">Read my account</button><button class="plain" id="back">Back to Styles</button>');
+ if(fourth)bindPapers();
+ if(arrival||cup)document.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>meet(Number(b.dataset.person),true));
  $('journal').onclick=journal;$('back').onclick=hide;
 };
 function restart(){
- pop('Begin again?','<div class="prose"><p>This will replace '+(arrival?'all three chapters of this playthrough and their notebooks':breakfast?'Chapters II and III of this playthrough and their notebooks':'this chapter and its notebook')+' on this device.</p></div><button id="back" class="primary">Keep my account</button><button id="reset" class="plain">Start over</button>');
+ pop('Begin again?','<div class="prose"><p>This will replace '+(arrival?'all four chapters of this playthrough and their notebooks':breakfast?'Chapters II to IV of this playthrough and their notebooks':cup?'Chapters III and IV of this playthrough and their notebooks':'this chapter and its notebook')+' on this device.</p></div><button id="back" class="primary">Keep my account</button><button id="reset" class="plain">Start over</button>');
  $('back').onclick=hide;$('reset').onclick=()=>{cancelReply();state=fileState(fresh());$('action').value='';hide();save();render(true)};
 }
 $('menuBtn').onclick=()=>{
- const premise=cup?'You are Captain Hastings. Two sounds, a moment apart. What happened in Emily’s room before dawn?':arrival?'You are Captain Hastings, on leave from the Front. You’ve known the house since boyhood. How well do you know the people who live in it?':'You are Captain Hastings, a guest at Styles Court. Dorcas has counted seven letters. You have six.';
- const help=cup?'Touch a face to get acquainted or a magnifying glass to examine an object. A tick means you’ve looked closely. Try typing a suspicion in private before you risk an accusation.':arrival?'Touch a portrait to get acquainted. The notebook keeps track of everyone you meet.':'Touch an object to examine it.';
+ const premise=fourth?'You are Captain Hastings. An old friend has just asked to see the soles of your shoes.':cup?'You are Captain Hastings. Two sounds, a moment apart. What happened in Emily’s room before dawn?':arrival?'You are Captain Hastings, on leave from the Front. You’ve known the house since boyhood. How well do you know the people who live in it?':'You are Captain Hastings, a guest at Styles Court. Dorcas has counted seven letters. You have six.';
+ const help=fourth?'Touch Poirot and the objects around him. When he asks for your account, you can show him an entry from your notebook.':cup?'Touch a face to get acquainted or a magnifying glass to examine an object. A tick means you’ve looked closely. Try typing a suspicion in private before you risk an accusation.':arrival?'Touch a portrait to get acquainted. The notebook keeps track of everyone you meet.':'Touch an object to examine it.';
  const one='<a class="plain toChapter" href="/">Chapter I · I Go to Styles</a>';
  const two='<a class="plain toChapter" href="/two-breakfasts/'+suffix+'">Chapter II · Two Breakfasts</a>';
  const three='<a class="plain toChapter" href="/broken-cup/'+suffix+'">Chapter III · The Broken Cup</a>';
- const navigation=arrival?two:cup?one+two:one+(state.at===8?three:'');
+ const navigation=fourth?one+two+three:arrival?two:cup?one+two:one+(state.at===8?three:'');
  pop(chapter,'<div class="cap">Chapter '+number+' · About five minutes</div><div class="prose"><p>'+premise+'</p><p>'+help+' Choose a line, or type an action of your own. Even bad manners may have their uses.</p></div><p class="small">An original variation on Agatha Christie’s <i>The Mysterious Affair at Styles</i>. The chapter uses written responses and recognises a range of typed actions. '+(available?'With improvisation on, unfamiliar typed actions and a short description of the scene go to Google Gemini. Untick the box to play locally. Keep personal details out of your commands. ':'')+(stored?'Your notebook is saved in this browser.':'This browser is blocking local saves.')+'</p><button class="primary" id="back">Return to Styles</button><button class="plain" id="journal">Read my account</button><button class="plain" id="restart">Begin again</button>'+navigation);
  $('back').onclick=hide;$('journal').onclick=journal;$('restart').onclick=restart
 };

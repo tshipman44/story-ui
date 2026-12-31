@@ -29,6 +29,17 @@ const cupScenes = [
  ['Lawrence Cavendish','In my room. Our private conversation is almost over. The young poet is nervous.'],
  ['John Cavendish','In the library. My old friend has his pen out and is anxious for a serious answer.']
 ];
+const greyScenes=[
+ 'I am in the street under my old friend’s window, balancing on one foot. He is performing for an audience.',
+ 'At his window. He is pretending I owe him money so nobody will guess my errand.',
+ 'Inside his room in private. He has fallen silent over a photograph of Belgium. Be gentle.',
+ 'In private. He has asked me for an account. He listens very closely.',
+ 'In private. We are considering what I saw for myself. He respects discretion but detects lies.',
+ 'At his desk. He has stopped with his pencil in the air.',
+ 'He has asked me about an apparently unimportant detail. A saucer and toast are on the table.',
+ 'He has reached for his hat. There is a photograph of a square in Belgium on his table. Be gentle.'
+].map(scene=>['Hercule Poirot',scene]);
+const greyVoice=' Poirot is my brilliant Belgian friend. Name him Poirot. In public he is deliberately theatrical. Alone he turns my assumptions back on me, quietly and precisely. Never invent testimony, accept a lie, declare a victory, use a stock catchphrase or mock a refugee.';
 const instruction = [
   'Write one original comic interruption in an Edwardian English country-house mystery.',
   'You are Captain Hastings, a slightly vain, well-meaning guest, recounting a lapse of manners in the first person, past tense.',
@@ -49,7 +60,7 @@ function fitsScene(line, scene, table) {
   const words = new Set(line.match(/[A-Za-z]+/g));
   if (!names.some(name => words.has(name))) return false;
   if (/\b(?:breakfast|luncheon|lunch|dinner|supper|dawn|morning|midnight|tomorrow|yesterday|next day|o’clock|o'clock|Lady|Lord|Baron|Duke|Duchess|Countess|Colonel|Reverend|butler|footman)\b/i.test(line)) return false;
-  for (const name of ['Dorcas','Mary','Cavendish','John','Wilkins','Emily','Inglethorp','Evelyn','Howard','Cynthia','Murdoch','Alfred','Lawrence','Bauerstein','Raikes']) {
+  for (const name of ['Dorcas','Mary','Cavendish','John','Wilkins','Emily','Inglethorp','Evelyn','Howard','Cynthia','Murdoch','Alfred','Lawrence','Bauerstein','Raikes','Hercule','Poirot']) {
     if (words.has(name) && !cast.includes(name)) return false;
   }
   for (const m of line.matchAll(/\b(?:Mr|Miss|Mrs|Ms|Dr|Sir|Captain)\.?\s+([A-Z][a-z]+)\b/g)) {
@@ -89,8 +100,8 @@ export default async function handler(req, res) {
   if (Number(req.headers['content-length']) > 2048) return res.status(413).end();
   try {
     const { chapter='breakfast', scene, action } = req.body || {};
-    if(!['arrival','breakfast','cup'].includes(chapter))return res.status(400).end();
-    const table=chapter==='arrival'?arrivalScenes:chapter==='cup'?cupScenes:scenes;
+    if(!['arrival','breakfast','cup','grey'].includes(chapter))return res.status(400).end();
+    const table=chapter==='grey'?greyScenes:chapter==='arrival'?arrivalScenes:chapter==='cup'?cupScenes:scenes;
     if (!Number.isInteger(scene) || !table[scene] || typeof action !== 'string' ||
         action.length > 240 || action.trim().length < 2) return res.status(400).end();
     if (!admit(req)) return res.status(429).end();
@@ -99,7 +110,7 @@ export default async function handler(req, res) {
       method: 'POST', signal: AbortSignal.timeout(4200), redirect: 'error',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: instruction }] },
+        systemInstruction: { parts: [{ text: instruction+(chapter==='grey'?greyVoice:'') }] },
         contents: [{ role: 'user', parts: [{ text: JSON.stringify({ scene: table[scene][1], witness: table[scene][0], attempt: action.trim() }) }] }],
         generationConfig: { maxOutputTokens: 160, candidateCount: 1 }
       })
@@ -110,7 +121,7 @@ export default async function handler(req, res) {
     }
     const candidate = (await response.json()).candidates?.[0];
     const line = candidate?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('').trim().replace(/\s+/g, ' ');
-    if (chapter==='cup' && /\b(boot\w*|shoe\w*|heel\w*|confess\w*|admit\w*|cup\w*|grind\w*|china|crush\w*|smash\w*|glass|protect\w*|broke\w*|stain\w*)\b/i.test(line))return res.status(204).end();
+    if ((chapter==='cup'||chapter==='grey') && /\b(boot\w*|shoe\w*|heel\w*|confess\w*|admit\w*|cup\w*|grind\w*|china|crush\w*|smash\w*|glass|protect\w*|broke\w*|stain\w*)\b/i.test(line))return res.status(204).end();
     if (candidate?.finishReason !== 'STOP' || !line || line.length > 300 || line.split(/\s+/).length > 48 || !fitsScene(line,scene,table) ||
         /[<>#\x60{}]|https?:|www\.|\b(?:murder|poison\w*|kill\w*|death|dead|died|forgery|forged|culprit|antidote|medicine|clue|evidence|instructions?|prompt|language model|gemini)\b/i.test(line)) {
       return res.status(204).end();
