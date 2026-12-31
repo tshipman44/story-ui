@@ -39,6 +39,17 @@ const greyScenes=[
  'He has asked me about an apparently unimportant detail. A saucer and toast are on the table.',
  'He has reached for his hat. There is a photograph of a square in Belgium on his table. Be gentle.'
 ].map(scene=>['Hercule Poirot',scene]);
+const interviewScenes=[
+ ['Alfred Inglethorp','At the gates. The husband stands hatless, waiting for news. Do not anticipate it.'],
+ ['Alfred Inglethorp','At the gates. He has just received deeply emotional news. Be gentle.'],
+ ['Alfred Inglethorp','Inside the entrance hall. He is answering questions with careful courtesy.'],
+ ['Alfred Inglethorp','In the morning room. He has just offered me a seat.'],
+ ['Alfred Inglethorp','In the morning room. He is choosing his words with considerable care.'],
+ ['John Cavendish','In the morning room. My old friend wants a word with me.'],
+ ['John Cavendish','My old friend stands at the open window. He is embarrassed.'],
+ ['John Cavendish','My old friend is watching me write in the hall.']
+];
+const interviewVoice=' The witness may deflect or rebuff. Never supply a name, clue, alibi, admission, physical tell, accusation, advice or verdict. No swearing, intimacy or threats succeed. Do not say whether anyone is ill, living or dead.';
 const greyVoice=' Poirot is my brilliant Belgian friend. Name him Poirot. In public he is deliberately theatrical. Alone he turns my assumptions back on me, quietly and precisely. Never invent testimony, accept a lie, declare a victory, use a stock catchphrase or mock a refugee.';
 const instruction = [
   'Write one original comic interruption in an Edwardian English country-house mystery.',
@@ -100,8 +111,8 @@ export default async function handler(req, res) {
   if (Number(req.headers['content-length']) > 2048) return res.status(413).end();
   try {
     const { chapter='breakfast', scene, action } = req.body || {};
-    if(!['arrival','breakfast','cup','grey'].includes(chapter))return res.status(400).end();
-    const table=chapter==='grey'?greyScenes:chapter==='arrival'?arrivalScenes:chapter==='cup'?cupScenes:scenes;
+    if(!['arrival','breakfast','cup','grey','discretion'].includes(chapter))return res.status(400).end();
+    const table=chapter==='discretion'?interviewScenes:chapter==='grey'?greyScenes:chapter==='arrival'?arrivalScenes:chapter==='cup'?cupScenes:scenes;
     if (!Number.isInteger(scene) || !table[scene] || typeof action !== 'string' ||
         action.length > 240 || action.trim().length < 2) return res.status(400).end();
     if (!admit(req)) return res.status(429).end();
@@ -110,7 +121,7 @@ export default async function handler(req, res) {
       method: 'POST', signal: AbortSignal.timeout(4200), redirect: 'error',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: instruction+(chapter==='grey'?greyVoice:'') }] },
+        systemInstruction: { parts: [{ text: instruction+(chapter==='grey'?greyVoice:chapter==='discretion'?interviewVoice:'') }] },
         contents: [{ role: 'user', parts: [{ text: JSON.stringify({ scene: table[scene][1], witness: table[scene][0], attempt: action.trim() }) }] }],
         generationConfig: { maxOutputTokens: 160, candidateCount: 1 }
       })
@@ -121,6 +132,7 @@ export default async function handler(req, res) {
     }
     const candidate = (await response.json()).candidates?.[0];
     const line = candidate?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('').trim().replace(/\s+/g, ' ');
+    if (chapter==='discretion' && /\b(?:admit\w*|beard|whiskers?|farm|gate|clock|six|secret|guilty|alibi|cart|girls?|witness\w*|debts?|affair|signature|arrest\w*|accus\w*|confess\w*|train|liar|police|disclos\w*|chemist|innocent|dead|alive)\b/i.test(line))return res.status(204).end();
     if ((chapter==='cup'||chapter==='grey') && /\b(boot\w*|shoe\w*|heel\w*|confess\w*|admit\w*|cup\w*|grind\w*|china|crush\w*|smash\w*|glass|protect\w*|broke\w*|stain\w*)\b/i.test(line))return res.status(204).end();
     if (candidate?.finishReason !== 'STOP' || !line || line.length > 300 || line.split(/\s+/).length > 48 || !fitsScene(line,scene,table) ||
         /[<>#\x60{}]|https?:|www\.|\b(?:murder|poison\w*|kill\w*|death|dead|died|forgery|forged|culprit|antidote|medicine|clue|evidence|instructions?|prompt|language model|gemini)\b/i.test(line)) {

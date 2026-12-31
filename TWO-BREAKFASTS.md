@@ -2,7 +2,7 @@
 
 The production entry point is `index.html`. Chapter I, *I Go to Styles*, adapts the [opening of the novel](https://www.gutenberg.org/files/863/863-h/863-h.htm) with new dialogue and optional confidences. Its cast and story live in `public/arrival/`. The final page continues to Chapter II at `/two-breakfasts/`. This second chapter is an original variation.
 
-The four chapters share the reader, styles and licensed fonts from `public/breakfast/`. Saves are browser-local. The first chapter’s choices can alter the transition but never decide the second chapter’s ending. Original standalone saves remain accessible at `/two-breakfasts/?standalone=1`.
+The five chapters share the reader, styles and licensed fonts from `public/breakfast/`. Saves are browser-local. The first chapter’s choices can alter the transition but never decide the second chapter’s ending. Original standalone saves remain accessible at `/two-breakfasts/?standalone=1`.
 
  The previous React source and `/api/play` handler are retained for the earlier project. This chapter makes no requests to the legacy API or Supabase.
 
@@ -29,3 +29,9 @@ The bedroom is a single 3:2 miniature. The three focus areas in `public/broken-c
 Continue from Chapter III in the same browser and deployment to bring your evidence and confidences to Leastways Cottage. Opening `/grey-cells/` without a previous investigation starts with the ordinary timeline and a shorter notebook. A new Chapter III report starts a new interview.
 
 The two sets and twelve poses use the same reader as the previous chapters. Use the scene controls to examine a detail without spending a turn. The notebook lets Hastings choose which piece of evidence to discuss. Reduced motion holds a single pose for each reaction.
+
+## Chapter V · A Little Discretion
+
+Continue from a successful return to the gates in Chapter IV or open `/discretion/` for a standalone interview. Play on the same deployment in the same browser to carry forward previous choices and confidences. The chapter uses four sets and two character sheets, loaded only for this interview.
+
+Hastings leads the questioning. Consult Poirot during the interview or debrief afterwards. Questions, tentative theories and supported objections are distinct from accusations. The second unsupported accusation in this chapter earns a warning and the third ends the visit. The save records that ending until the player chooses to replay. The optional model can supply an aside but cannot award clues or change the ending.

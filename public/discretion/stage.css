@@ -1,0 +1,62 @@
+#scene{overflow:clip;container-type:size;background:#301c11}
+#scene .room{background-size:200% 200%;background-position:var(--set);filter:blur(16px) brightness(.48);inset:-20px}
+#scene .title{top:5%;pointer-events:none;z-index:2}
+#scene h1{font-size:min(8.2cqw,6.7cqh);padding:5px 0}
+#stage,.photo{background:url(sets.webp) 0 0/200% 200%;aspect-ratio:3/2}
+#stage{position:absolute;top:52%;left:50%;width:min(100cqw,98cqh);transform:translate(-50%,-50%);box-shadow:0 7px 32px #160b0666;isolation:isolate}
+#stage:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 69%,#3014075c)}
+#actor{position:absolute;bottom:0;left:22%;width:56%;aspect-ratio:1;overflow:hidden;filter:drop-shadow(4px 3px 5px #270e033b)}
+#puppet{position:absolute;inset:0;background:url(alfred.webp) 0 0/400% 300% no-repeat;clip-path:inset(1% 1% 1.85% 1%);transform:translateY(1.85%)}
+.tag{color:#402614;background:linear-gradient(110deg,#e8d09b,#fff5d8,#eed8aa);border-radius:3px;border:1px solid #7e5328;outline:1px solid #f3ddaf;box-shadow:1px 5px 12px #21160755;padding:4px 13px;font:italic clamp(.9rem,2.65cqw,1.38rem) Lora,serif;white-space:nowrap}
+#who{position:absolute;top:100%;left:50%;transform:translate(-50%,-50%) rotate(-1.5deg)}
+#who:before{content:"";position:absolute;inset:-10px 0}
+[data-act=both] #actor{left:18%;width:48%}
+[data-act=both] #who{left:41%}
+.portrait{display:block;aspect-ratio:1;background-image:url(/arrival/cast.webp);background-size:300% 300%;border-radius:50%;box-shadow:0 0 0 1px #633d19,0 0 0 3px #f3cb89,2px 7px 16px #17090057}
+.john{background:url(john.webp) var(--mood,0% 0%)/200% 200%;border-radius:0;clip-path:inset(1.2% 1.4% 2.2%);box-shadow:none;filter:drop-shadow(2px 3px 4px #39181059)}
+.alfred{background-position:50% 50%}
+.belgian{background-image:url(/broken-cup/details.webp);background-size:300% 200%;background-position:100% 100%}
+#john{position:absolute;display:grid;justify-items:center;left:81%;bottom:0;width:36%;transform:translate(-50%,0)}
+#john .portrait{width:100%;transform:translateY(2.2%)}
+#john .tag:after{content:"";position:absolute;inset:-10px 0}
+[data-act=both] #john .portrait{animation:enterJohn .37s steps(5)}
+@keyframes enterJohn{from{opacity:0;transform:translate(12%,2.2%)}to{opacity:1;transform:translate(0,2.2%)}}
+#john .tag{position:absolute;bottom:0;transform:translateY(46%) rotate(-2deg)}
+[data-act=john] #john{width:52%;left:50%}
+#objects button{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;cursor:zoom-in;width:17%;aspect-ratio:1;min-height:44px;min-width:44px;border-radius:16%}
+#objects button span{position:absolute;right:0;bottom:0;display:grid;place-items:center;width:clamp(23px,4.4cqw,36px);aspect-ratio:1;border-radius:50%;background:linear-gradient(140deg,#fff4d6,#e4bd77);color:#392110;border:1px solid #6d4624;box-shadow:0 2px 6px #2d170c8a,0 0 0 1px #f1d29c;transition:transform .18s}
+#objects button span:after{content:"";position:absolute;inset:-11px;border-radius:50%}
+#objects [data-key=glove] span,#objects [data-key=roses] span,#objects [data-key=clock] span{right:auto;left:0}
+#objects button[data-seen=true] span{background:var(--deep);color:#ffe3ae}
+#objects .icon{width:65%;height:65%;stroke-width:2.1}
+#objects button:is(:hover,:focus-visible) span{transform:scale(1.14)}
+#stage button:focus-visible{outline:2px solid #ffe5ad}
+#consult{display:flex;align-items:center;gap:12px;min-height:44px;margin:14px 0 0 3px;color:var(--rust);font:italic 1rem Lora,serif}
+#consult .portrait{width:33px;box-shadow:0 0 0 2px #c69753}
+#consult span:last-child{font:1.4rem Display}
+#consult:not([hidden])~#moves{margin-top:12px}
+.visit{width:min(40vw,20svh,180px);margin:10px auto 22px}
+.crop{overflow:hidden;margin-bottom:17px;border-radius:6px;box-shadow:0 2px 7px #331d1336}
+.crop:not(.memory) .photo{transform-origin:var(--x) var(--y);translate:clamp(-15%,50% - var(--x),15%) clamp(-15%,50% - var(--y),15%);transform:scale(2.15);transition:transform .55s steps(8)}
+.crop .photo.near{transform:scale(3.2)}
+#body .cap{margin-bottom:13px}
+[data-act=dismissed] .room{filter:none!important;background-size:cover!important;background-position:center!important}
+[data-act=complete] #stage{background-position:100% 100%!important}
+#scene[data-act=complete]{--set:100% 100%!important}
+@container (aspect-ratio > 1/1){#scene .title svg{display:none}#scene h1{font-size:6cqh}}
+@media(max-width:900px){
+ #scene{height:clamp(260px,87vw,min(460px,53svh))}
+ #scene .title{top:4.5%;width:100%}
+ #scene .eyebrow{font-size:.63rem}
+ #scene h1{font-size:clamp(1.36rem,7cqh,2.2rem);padding:2px 0}
+ #scene .border{inset:8px}
+ #stage{width:min(100cqw,105cqh);top:54%}
+ .tag{font-size:.8rem;padding:2px 8px}
+ #john .tag{font-size:.75rem}
+ #objects button span{width:23px}
+ #scene .colophon{bottom:4.5%;font-size:.69rem}
+ #consult{margin-top:10px;font-size:.96rem}
+ #consult .portrait{width:30px}
+}
+@media(max-height:530px){#scene{height:242px}#scene .title{top:4%}#scene h1{font-size:1.27rem}#scene .title svg{display:none}}
+@media(prefers-reduced-motion:reduce){.photo{transition:none!important}}
