@@ -25,7 +25,7 @@
 @media(max-height:730px){#modal:has(.levels) .miniature{height:17svh;max-width:34svh}}
 @media(max-width:900px){#consult{margin-top:15px;padding:10px 16px}}
 @media(prefers-reduced-motion:reduce){#moving{display:none}}
-#objects [data-inspect=stitch] span{left:-4%;right:auto;bottom:19%}
+#objects [data-inspect=stitch] span{left:-15%;right:auto;bottom:19%}
 #objects .china{width:20%;aspect-ratio:1.18;align-items:end;justify-items:start;color:#fff4ce;text-shadow:0 1px 3px #2c1a0b;font-weight:bold}
 #objects .china:is(:hover,:focus-visible){box-shadow:0 0 0 2px #ffe69d88}
 #objects .china[data-seen=true]:before{content:"";position:absolute;bottom:0;left:-4px;background:var(--deep);width:1.45em;height:1.45em;border:1px solid #efd396;border-radius:50%;z-index:-1}

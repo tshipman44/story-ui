@@ -16,7 +16,7 @@ const portraits=[
 const propsIX={
  cocoa:[26,61,'Two knots in the string. I had watched Poirot tie the second with the greatest care.','Ask about the seal'],
  bottle:[88,66,'An emerald bottle with a particularly sinister stopper.','Read the small label'],
- stitch:[36,86,'Lawrence made a great business of straightening the end of his sleeve.','Watch his thumb'],
+ stitch:[47,81,'Lawrence made a great business of straightening the end of his sleeve.','Watch his thumb'],
  mallet:[20,46,'The handle was quite smooth where his fingers had worn it.','Turn the mallet over'],
  silver:[47,70,'The cup caught a gleam from the tray beneath it.','Look along the tray'],
  rim:[24,26,'A little light ran round the gold edge.','Follow the gilding'],
