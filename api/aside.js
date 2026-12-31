@@ -49,6 +49,16 @@ const interviewScenes=[
  ['John Cavendish','My old friend stands at the open window. He is embarrassed.'],
  ['John Cavendish','My old friend is watching me write in the hall.']
 ];
+const identificationScenes=[
+ 'At a shop counter. A nervous young assistant wants to be helpful.',
+ 'The young assistant is trying to look respectable as his spectacles slip.',
+ 'The assistant is desperate to get back to his work.',
+ 'On a country lane. The eldest sister is in a hurry to finish her rounds.',
+ 'In a sunlit farmhouse kitchen. A hospitable woman is shelling peas.',
+ 'In the kitchen. She is candid, amused and protective of her privacy.',
+ 'She is finishing her work. Her kindness has limits.',
+ 'At the gates. My Belgian friend is waiting for my conclusion. Do not offer one.'
+].map((scene,i)=>[i<3?'Albert Mace':i===3?'Bessie':i<7?'Mrs Raikes':'Hercule Poirot',scene]);
 const interviewVoice=' The witness may deflect or rebuff. Never supply a name, clue, alibi, admission, physical tell, accusation, advice or verdict. No swearing, intimacy or threats succeed. Do not say whether anyone is ill, living or dead.';
 const greyVoice=' Poirot is my brilliant Belgian friend. Name him Poirot. In public he is deliberately theatrical. Alone he turns my assumptions back on me, quietly and precisely. Never invent testimony, accept a lie, declare a victory, use a stock catchphrase or mock a refugee.';
 const instruction = [
@@ -71,7 +81,7 @@ function fitsScene(line, scene, table) {
   const words = new Set(line.match(/[A-Za-z]+/g));
   if (!names.some(name => words.has(name))) return false;
   if (/\b(?:breakfast|luncheon|lunch|dinner|supper|dawn|morning|midnight|tomorrow|yesterday|next day|o’clock|o'clock|Lady|Lord|Baron|Duke|Duchess|Countess|Colonel|Reverend|butler|footman)\b/i.test(line)) return false;
-  for (const name of ['Dorcas','Mary','Cavendish','John','Wilkins','Emily','Inglethorp','Evelyn','Howard','Cynthia','Murdoch','Alfred','Lawrence','Bauerstein','Raikes','Hercule','Poirot']) {
+  for (const name of ['Dorcas','Mary','Cavendish','John','Wilkins','Emily','Inglethorp','Evelyn','Howard','Cynthia','Murdoch','Alfred','Lawrence','Bauerstein','Raikes','Hercule','Poirot','Mace','Bessie','Japp']) {
     if (words.has(name) && !cast.includes(name)) return false;
   }
   for (const m of line.matchAll(/\b(?:Mr|Miss|Mrs|Ms|Dr|Sir|Captain)\.?\s+([A-Z][a-z]+)\b/g)) {
@@ -111,8 +121,8 @@ export default async function handler(req, res) {
   if (Number(req.headers['content-length']) > 2048) return res.status(413).end();
   try {
     const { chapter='breakfast', scene, action } = req.body || {};
-    if(!['arrival','breakfast','cup','grey','discretion'].includes(chapter))return res.status(400).end();
-    const table=chapter==='discretion'?interviewScenes:chapter==='grey'?greyScenes:chapter==='arrival'?arrivalScenes:chapter==='cup'?cupScenes:scenes;
+    if(!['arrival','breakfast','cup','grey','discretion','identification'].includes(chapter))return res.status(400).end();
+    const table=chapter==='identification'?identificationScenes:chapter==='discretion'?interviewScenes:chapter==='grey'?greyScenes:chapter==='arrival'?arrivalScenes:chapter==='cup'?cupScenes:scenes;
     if (!Number.isInteger(scene) || !table[scene] || typeof action !== 'string' ||
         action.length > 240 || action.trim().length < 2) return res.status(400).end();
     if (!admit(req)) return res.status(429).end();
@@ -121,7 +131,7 @@ export default async function handler(req, res) {
       method: 'POST', signal: AbortSignal.timeout(4200), redirect: 'error',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: instruction+(chapter==='grey'?greyVoice:chapter==='discretion'?interviewVoice:'') }] },
+        systemInstruction: { parts: [{ text: instruction+(chapter==='grey'?greyVoice:['discretion','identification'].includes(chapter)?interviewVoice:'') }] },
         contents: [{ role: 'user', parts: [{ text: JSON.stringify({ scene: table[scene][1], witness: table[scene][0], attempt: action.trim() }) }] }],
         generationConfig: { maxOutputTokens: 160, candidateCount: 1 }
       })
@@ -132,6 +142,7 @@ export default async function handler(req, res) {
     }
     const candidate = (await response.json()).candidates?.[0];
     const line = candidate?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('').trim().replace(/\s+/g, ' ');
+    if (chapter==='identification' && /\b(?:alibi|acquit\w*|police|trial|arrest\w*|witness\w*|voice|identity|disguis\w*|six|love\w*|affair|guilt\w*|innocen\w*|register|confess\w*|cart|admit\w*|accus\w*|jeopardy|impersonat\w*|secret\w*|signature|shopper|testimony|Thursday|recognis\w*|recogniz\w*)\b/i.test(line))return res.status(204).end();
     if (chapter==='discretion' && /\b(?:admit\w*|beard|whiskers?|farm|gate|clock|six|secret|guilty|alibi|cart|girls?|witness\w*|debts?|affair|signature|arrest\w*|accus\w*|confess\w*|train|liar|police|disclos\w*|chemist|innocent|dead|alive)\b/i.test(line))return res.status(204).end();
     if ((chapter==='cup'||chapter==='grey') && /\b(boot\w*|shoe\w*|heel\w*|confess\w*|admit\w*|cup\w*|grind\w*|china|crush\w*|smash\w*|glass|protect\w*|broke\w*|stain\w*)\b/i.test(line))return res.status(204).end();
     if (candidate?.finishReason !== 'STOP' || !line || line.length > 300 || line.split(/\s+/).length > 48 || !fitsScene(line,scene,table) ||

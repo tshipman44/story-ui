@@ -1,0 +1,21 @@
+/* The interview stage uses the same proportions and controls as Chapter V. */
+#scene h1{font-size:min(6.45cqw,5.2cqh);line-height:1.04}
+#stage,.photo{background-image:url(places.webp)}
+#actor{width:54%;left:23%}
+#puppet{background-image:url(mace.webp);background-size:300% 200%;clip-path:inset(1.4% 1% 1.4%);transform:translateY(1.4%)}
+[data-act=farm] #puppet{background-image:url(raikes.webp)}
+[data-act=road] #actor,[data-act=motor] #actor{width:58%;height:78%;left:11%;bottom:14%}
+[data-act=motor] #actor{width:41%;height:95%;left:0;bottom:0}
+[data-act=motor] #who{left:26%}
+[data-act=gates] #stage,[data-act=gates] .room{background-image:url(/discretion/sets.webp)!important}
+[data-act=gates] #puppet{background-image:url(/grey-cells/poirot.webp);background-size:400% 300%}
+[data-act=gates] #actor{width:51%;left:24.5%}
+#objects [data-key=bell] span,#objects [data-key=churn] span,#objects [data-key=basket] span{right:auto;left:0}
+#objects [data-key=wheel] span{right:30%}
+#pea{position:absolute;pointer-events:none;width:2.6%;aspect-ratio:1;left:50.1%;top:81%;border-radius:50%;background:radial-gradient(circle at 29% 27%,#dbe980,#89a91b 35%,#4c690a 75%,#333c00);box-shadow:1px 1px 2px #36200955;opacity:0}
+#pea.miss{animation:miss .88s steps(12) both}
+@keyframes miss{0%{opacity:1}26%{transform:translate(400%,-230%)}57%{transform:translate(790%,348%)}74%{transform:translate(925%,160%)}94%{transform:translate(1100%,370%);opacity:1}100%{transform:translate(1150%,390%);opacity:0}}
+@media(max-width:900px){#scene h1{font-size:min(6.25cqw,7.1cqh)}}
+@media(prefers-reduced-motion:reduce){#pea.miss{animation:none}}
+/* Keep the final caption clear of Japp's nameplate. */
+[data-act=motor] .colophon{width:52%;right:3%;bottom:6%;top:auto}

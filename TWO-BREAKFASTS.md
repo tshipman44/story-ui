@@ -35,3 +35,9 @@ The two sets and twelve poses use the same reader as the previous chapters. Use 
 Continue from a successful return to the gates in Chapter IV or open `/discretion/` for a standalone interview. Play on the same deployment in the same browser to carry forward previous choices and confidences. The chapter uses four sets and two character sheets, loaded only for this interview.
 
 Hastings leads the questioning. Consult Poirot during the interview or debrief afterwards. Questions, tentative theories and supported objections are distinct from accusations. The second unsupported accusation in this chapter earns a warning and the third ends the visit. The save records that ending until the player chooses to replay. The optional model can supply an aside but cannot award clues or change the ending.
+
+## Chapter VI · A Question of Identification
+
+Continue from the end of Chapter V or start at `/identification/`. The ordinary interviews establish the alibi. Questioning technique, independent corroboration and the account given to Poirot decide how close Japp is to arresting Alfred. The saved `risk` is `imminent`, `urgent` or `delayed`. A typed deduction is recorded separately from the proof supporting it. The optional Gemini aside cannot change the evidence, the report or the police response.
+
+Across Chapters I–VI the reader counts unsupported charges in the current playthrough. A second earns a warning. A third ends the visit. Retracting an accusation may mend a relationship but does not erase the entry. Replaying a chapter keeps earlier charges and replaces that chapter’s choices. Old saves retain recorded charges up to a final warning. Standalone saves follow their own history.
