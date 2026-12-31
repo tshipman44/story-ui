@@ -9,6 +9,16 @@ const scenes = [
   ['Dorcas', '8.35 pm in the library. The parlourmaid has brought me some change.'],
   ['Mary Cavendish', '8.50 pm in the drawing room. Two letters are on the table. My verdict is expected.']
 ];
+const arrivalScenes = [
+  ['John Cavendish','A July afternoon at Styles St Mary station. My old friend has met my train. I am on sick leave from the Front. He is sensitive about his stepmother’s remarriage.'],
+  ['Evelyn Howard','At Styles Court by the roses. My hostess’s blunt companion is weeding the beds. She speaks in practical fragments.'],
+  ['Mary Cavendish','At tea under the sycamore. My friend’s elegant wife is asking about my real ambition. I am quite smitten. She is wry and composed.'],
+  ['Alfred Inglethorp','On the lawn at tea. The solicitous new husband of my hostess has just exchanged her cushion. His beard is remarkable.'],
+  ['Cynthia Murdoch','On the grass at tea. My hostess’s quick-witted protégée has just come from the hospital dispensary and is hungry.'],
+  ['Lawrence Cavendish','Late afternoon. From my bedroom window I can address a melancholy young poet standing on the grass below.'],
+  ['Evelyn Howard','The next afternoon. Alone with my hostess’s companion in the smoking room after a quarrel. She has a suitcase and is leaving. She is brusque but quite upset.'],
+  ['John Cavendish','On a walk by the village gate. My old friend is preoccupied, walks with a stick and is trying to change the subject.']
+];
 const instruction = [
   'Write one original comic interruption in an Edwardian English country-house mystery.',
   'You are Captain Hastings, a slightly vain, well-meaning guest, recounting a lapse of manners in the first person, past tense.',
@@ -23,13 +33,13 @@ const instruction = [
 
 // Check the scene again before accepting model prose. Silence falls back to
 // the existing authored response, so a rejected line never costs a turn.
-function fitsScene(line, scene) {
-  const cast = scenes[scene][0].split(' ');
+function fitsScene(line, scene, table) {
+  const cast = table[scene][0].split(' ');
   const names = cast.filter(word => !['Mrs','Dr'].includes(word));
   const words = new Set(line.match(/[A-Za-z]+/g));
   if (!names.some(name => words.has(name))) return false;
   if (/\b(?:breakfast|luncheon|lunch|dinner|supper|dawn|morning|midnight|tomorrow|yesterday|next day|o’clock|o'clock|Lady|Lord|Baron|Duke|Duchess|Countess|Colonel|Reverend|butler|footman)\b/i.test(line)) return false;
-  for (const name of ['Dorcas','Mary','Cavendish','John','Wilkins','Emily','Inglethorp']) {
+  for (const name of ['Dorcas','Mary','Cavendish','John','Wilkins','Emily','Inglethorp','Evelyn','Howard','Cynthia','Murdoch','Alfred','Lawrence','Bauerstein','Raikes']) {
     if (words.has(name) && !cast.includes(name)) return false;
   }
   for (const m of line.matchAll(/\b(?:Mr|Miss|Mrs|Ms|Dr|Sir|Captain)\.?\s+([A-Z][a-z]+)\b/g)) {
@@ -68,8 +78,10 @@ export default async function handler(req, res) {
   if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) return res.status(415).end();
   if (Number(req.headers['content-length']) > 2048) return res.status(413).end();
   try {
-    const { scene, action } = req.body || {};
-    if (!Number.isInteger(scene) || !scenes[scene] || typeof action !== 'string' ||
+    const { chapter='breakfast', scene, action } = req.body || {};
+    if(!['arrival','breakfast'].includes(chapter))return res.status(400).end();
+    const table=chapter==='arrival'?arrivalScenes:scenes;
+    if (!Number.isInteger(scene) || !table[scene] || typeof action !== 'string' ||
         action.length > 240 || action.trim().length < 2) return res.status(400).end();
     if (!admit(req)) return res.status(429).end();
     const model = 'gemini-3.1-flash-lite';
@@ -78,7 +90,7 @@ export default async function handler(req, res) {
       headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: instruction }] },
-        contents: [{ role: 'user', parts: [{ text: JSON.stringify({ scene: scenes[scene][1], witness: scenes[scene][0], attempt: action.trim() }) }] }],
+        contents: [{ role: 'user', parts: [{ text: JSON.stringify({ scene: table[scene][1], witness: table[scene][0], attempt: action.trim() }) }] }],
         generationConfig: { maxOutputTokens: 160, candidateCount: 1 }
       })
     });
@@ -88,7 +100,7 @@ export default async function handler(req, res) {
     }
     const candidate = (await response.json()).candidates?.[0];
     const line = candidate?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('').trim().replace(/\s+/g, ' ');
-    if (candidate?.finishReason !== 'STOP' || !line || line.length > 300 || line.split(/\s+/).length > 48 || !fitsScene(line,scene) ||
+    if (candidate?.finishReason !== 'STOP' || !line || line.length > 300 || line.split(/\s+/).length > 48 || !fitsScene(line,scene,table) ||
         /[<>#\x60{}]|https?:|www\.|\b(?:murder|poison\w*|kill\w*|death|dead|died|forgery|forged|culprit|antidote|medicine|clue|evidence|instructions?|prompt|language model|gemini)\b/i.test(line)) {
       return res.status(204).end();
     }

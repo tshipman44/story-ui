@@ -156,3 +156,9 @@ body:has(dialog[open]){overflow:hidden}
 #improv small{display:block;font-size:.77rem;color:#635843}
 #improv:not([hidden])+#progress{margin-top:6px}
 #passage[aria-busy=true] p{font-style:italic;color:#635843}
+
+.toChapter{display:block;text-align:center;margin-top:12px;text-decoration:none}
+.toChapter:hover{background:#ede1c9}
+
+#passage .bridge{font-style:italic;color:#785438;font-size:.94em}
+#passage .bridge:first-child:first-letter{float:none;font:inherit;padding:0;color:inherit}
