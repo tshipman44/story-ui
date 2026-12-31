@@ -85,6 +85,9 @@ test('optional Gemini reporter returns only a line and fails back to local play'
   for(output of ['<script>','The culprit was a gardener.','', 'b'.repeat(302)]){
     assert.equal((await call()).code,204);
   }
+  for(output of ['Lady Bracknell stared at Dorcas.', 'Dorcas announced breakfast.', 'I made Mary laugh.', 'I caused Mr Smith and Dorcas some embarrassment.']){
+    assert.equal((await call('POST',{scene:0,action},{'x-vercel-forwarded-for':'192.0.2.2'})).code,204);
+  }
   mock.mock.mockImplementation(async()=>{throw new Error('offline')});
   assert.equal((await call()).code,204);
   assert.equal((await call()).code,429);
