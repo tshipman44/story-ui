@@ -45,36 +45,56 @@ function inherit(s,vi){
 }
 const away=s=>s.risk==='delayed'&&s.at<5;
 const confidence=s=>knows(s,'love')||knows(s,'john');
+// Minutes from the lodge gates. The story clock never measures the reader.
+const visits={
+ imminent:[0,1,2,3,3,4,5,8],
+ urgent:  [0,5,6,7,7,8,9,12],
+ delayed: [0,1,2,3,3,60,61,64]
+};
 function hourVII(s){
- const mins=[0,1,2,3,3,4,5,8,28][s.waiting?8:s.at]+(s.risk==='delayed'&&s.at>=5?55:0)+710;
+ const schedule=visits[s.risk];
+ const mins=710+schedule[Math.min(s.at,7)]+(s.waiting?5:0);
  return Math.floor(mins/60)+'.'+String(mins%60).padStart(2,'0')+(mins<720?' am':' pm')
+}
+function premiseVII(s){
+ return 'You are Captain Hastings. '+({
+  imminent:'Japp has given Poirot five minutes to change his mind about arresting Alfred.',
+  urgent:'You have asked Japp for five minutes in private. How much need you tell him about Mrs Raikes?',
+  delayed:'Japp is checking the girls’ accounts. Poirot wants an hour with Alfred and five minutes with you.'
+ })[s.risk];
 }
 function voiceVII(s){return s.at<2?Number(away(s)):s.at<4?2:s.at===4?3:s.at===5?4:5}
 function options(s){
  switch(s.at){
- case 0:return away(s)?['“Shall we let him think Japp is on the stairs?”','Ask Poirot why an hour matters.']:
-  [knows(s,'voice')?'Tell Japp that Mace had never heard Alfred speak.':'“Ask Mace whether he knew the man’s voice.”','“I can vouch for the lady’s character.”'];
+ case 0:return away(s)?['“Poirot, shall we let Alfred think Japp is on the stairs?”','Ask Poirot why an hour matters.']:
+  [knows(s,'voice')?'Tell Japp that Mace had never heard Alfred speak.':'Ask Japp to check whether Mace knew Alfred’s voice.','Assure Japp that Alfred’s companion can be trusted.'];
  case 1:return [away(s)?'Take Poirot into the drawing room.':'Show Japp into the drawing room.'];
- case 2:return ['Leave the silence to Poirot.','“Is it the lady’s name you object to giving?”'];
- case 3:return ['Offer to give the inspector the time and place in private.',knows(s,'love')?'“Mrs Raikes told me whom she loves.”':knows(s,'john')?'“John has told me about Mrs Raikes.”':'“What has John to do with Mrs Raikes?”','Let Alfred answer for himself.'];
- case 4:return s.warning?['Keep John’s name out of it.',confidence(s)?'Tell them about John and Mrs Raikes.':'Suggest that John has been seeing her.']:['Give Poirot the floor.'];
+ case 2:return ['Wait in silence with Poirot.','Ask Alfred if he’s protecting a lady’s reputation.'];
+ case 3:return ['Assure Alfred I can give Japp the details in private.',knows(s,'love')?'Begin to mention what Mrs Raikes told me in confidence.':knows(s,'john')?'Begin to mention what John told me about Mrs Raikes.':'Start to ask Alfred about John and Mrs Raikes.','Let Alfred answer for himself.'];
+ case 4:return s.warning?['Keep John’s name out of it.',knows(s,'love')?'Tell the household that Mrs Raikes loves John.':knows(s,'john')?'Tell the household that John has been meeting Mrs Raikes.':'Suggest that John has been seeing Mrs Raikes.']:[away(s)?'Wait for Japp to return from Abbey Farm.':'Let Poirot put the alibi to Japp.'];
  case 5:return [s.risk==='delayed'?'Ask Japp to repeat what Flo told him.':knows(s,'girls')?'Slip Japp the three girls’ names on a folded page.':'Ask Japp to find the milk cart and question the girls separately.',
-  'Give Japp Mrs Raikes’s account of the walk in private.','“I am afraid he must speak for himself.”'];
+  'Give Japp Mrs Raikes’s account of the walk in private.','“Inspector, I’m afraid Alfred must speak for himself.”'];
  case 6:return ['Follow Poirot upstairs.'];
- case 7:return s.waiting?['“Nothing whatever.”',s.strayed?'Admit I left my post.':'Report exactly what I heard.']:['Watch the doors.','Close my eyes and listen.'];
+ case 7:return s.waiting?[s.strayed?'Conceal my excursion. “Nothing whatever.”':'Tell Poirot I heard nothing of consequence.',s.strayed?'Admit to Poirot that I left my post.':'Tell Poirot about the sounds at the window.']:['Watch the doors.','Close my eyes and listen.'];
  default:return ['Read my account','Play this chapter again'];
  }
 }
 function reading(s){
- const t=s.trail,d=away(s),urgent=s.risk==='imminent';
+ const t=s.trail,d=away(s),imminent=s.risk==='imminent';
  switch(s.at){
- case 0:return d?'Japp’s motor had disappeared in the direction of Abbey Farm. Poirot stood looking at the space it had occupied.\n“An hour, Hastings. Let us see what Mr Inglethorp does with it if we do not tell him he has it.”':
- (urgent?'Japp’s hand was still on the latch.\n“Five minutes, Poirot. Captain, give me something I can check before we get to the house.”':'“I’ll have a word with the husband,” said Japp. “You look as though you’d prefer to have one with me first.”\nHe was quite right.')+
+ case 0:return d?'Japp’s motor had disappeared in the direction of Abbey Farm.\n“An hour to ourselves!” I said.\n“For Mr Inglethorp,” corrected Poirot. “Afterwards, Hastings, I shall want five minutes of your time.”\n“To do what?”\n“If possible, nothing.”':
+ (imminent?'Japp looked at his watch. “Five minutes, Poirot. At five to twelve I take Inglethorp in.”\nHe turned to me. “Well, Captain? What have you got to set against the chemist’s evidence?”':
+ '“Five minutes in private, Inspector, if you please.”\nI had no wish to discuss Mrs Raikes within earshot of the chauffeur.\nJapp drew me aside. “Well, Captain? Mace swears he sold the poison to Inglethorp. What do you say?”')+
  (s.prior.report==='trap'?'\nI caught Poirot’s eye. Our conjecture was to remain between us.':'');
- case 1:return (d?(t[0]?'“An hour is a great deal of time to a man who has arranged his affairs to the minute.”':'“My dear Hastings, when I wish a man to deceive himself, I give him every facility. I do not do the work for him.”'):
- t[0]?'“Delighted to hear it. Can you vouch for the time?”\nJapp held the gate for us.':'“Good. The lad has seen the gentleman’s photograph, I suppose. I should very much like to hear a photograph say good morning.”\nJapp gave a constable his instructions and held the gate for us.')+
- '\nThrough the open windows came a great scraping of chairs.';
- case 2:return 'I could have sworn that when we came in there had been a chair too few. By the time Inglethorp sat down there were two to spare.\n“Mr Inglethorp,” said Poirot, “where were you yesterday at six?”\n“I am afraid you must excuse my answering that question.”'+(urgent?'\nJapp’s pencil was already back in his pocket.':'');
+ case 1:{
+  if(d)return (t[0]?'“An hour is a great deal of time to a man who has arranged his affairs to the minute.”':'“My dear Hastings, when I wish a man to deceive himself, I give him every facility. I do not do the work for him.”')+
+   '\nFrom the drawing room came a great scraping of chairs.';
+  const answer=t[0]?'“I’ll take your word for her character, Captain. Can you vouch for the hour?”':
+   '“I’ll send a man to check. A photograph gives you a fine idea of a gentleman’s beard. I’ve yet to hear one say good morning.”';
+  return answer+(imminent?'\nJapp held the gate for us. “Four minutes, gentlemen.”':
+   '\nAs we rejoined Poirot, Japp murmured, “Five minutes, Captain, and you never once let slip the lady’s name.”\nI was rather pleased with myself until he added, “My compliments to Mrs Raikes.”');
+ }
+ case 2:return 'I could have sworn that when we came in there had been a chair too few. By the time Inglethorp sat down there were two to spare.\n“Mr Inglethorp,” said Poirot, “where were you yesterday at six?”\n“I am afraid you must excuse my answering that question.”'+(imminent?'\nJapp’s pencil was already back in his pocket.':'');
  case 3:return (t[2]?'“It would be monstrous to drag her into this.”\n“Yes,” said Poirot. “I am so glad we agree.”':'Poirot waited. I counted the little brass nails in the back of the vacant chair. At thirty-seven I felt I must say something.\nAt thirty-eight Inglethorp did.\n“There is a lady to consider.”')+
  '\n“Suppose I undertake to spare the lady every embarrassment,” said Poirot. “Will you then tell us?”\nAlfred turned to me. “Captain Hastings, I appeal to you as a gentleman.”';
  case 4:return s.warning?'John put out a hand. “Hastings, please.”\n'+(s.prior.record==='published'?'I had put it in writing already. Mary, at any rate, had not read my account.':'Mary was looking straight at me. There was still time to stop.'):
@@ -82,14 +102,16 @@ function reading(s){
  '“I have nothing to say.”\n“Nothing?” Poirot held out his hands. “You disappoint me. I had hoped to be spared a speech.”';
  case 5:return (s.disclosed?(confidence(s)?'“John,” I said.\nMary put her cup down so gently that the saucer made no sound.\n“Did she ask you to tell us that?”\n':'“John?” said Mary. “Have you any grounds for that, Captain Hastings?” I had none.\n'):
  t[3]===1?'I shut my notebook. John let his hand drop.\n':'')+
- (s.risk==='delayed'?'It was nearly one when Japp came back. “Three good witnesses, Captain. Have you mentioned it to Mr Inglethorp?”':'Japp shut his watch. “I shall have to take you with me, sir.”')+
+ (s.risk==='delayed'?'Japp came back in an hour, almost to the minute. “Three good witnesses, Captain. Have you mentioned it to Mr Inglethorp?”':imminent?'Japp showed Poirot the face of his watch. “One minute.”':'Japp shut his watch. “I shall have to take you with me, sir.”')+
  '\n“One moment,” said Poirot. “At six, when the poison was sold, Mr Inglethorp was on the Abbey Farm road. Hastings, be so good as to give the inspector your authority.”';
- case 6:return (s.arrest==='delay'?(t[5]===0&&s.risk==='delayed'?'“Flo? He said good evening to her by name. Much better than a beard, that.”\n':'')+'Japp considered. “Two and a half miles in no time at all. No, I shan’t take you in, sir.”\nAlfred thanked him. He had to do it twice, for the first time his voice failed him.':
+ case 6:return (imminent?'“Time, Poirot.” Japp snapped his watch shut.\n':'')+(s.arrest==='delay'?(t[5]===0&&s.risk==='delayed'?'“Flo? He said good evening to her by name. Much better than a beard, that.”\n':'')+'Japp considered. “Two and a half miles in no time at all. No, I shan’t take you in, sir.”\nAlfred thanked him. He had to do it twice, for the first time his voice failed him.':
  s.arrest==='question'?'“I’m going to the station to check these statements. Will you come with me of your own accord, sir?”\nAlfred rose with an alacrity I thought almost indecent.':
  '“I’ve a witness to the sale and the register to back him. Mr Inglethorp, I am arresting you for '+(s.alive?'the attempted murder':'the murder')+' of your wife.”\nAlfred held out his hand. For a moment I thought he meant to shake Japp’s. Then Dorcas put the little case into it.')+
  (s.disclosed?'\n“I shall have to write to her,” said John. He closed the door in my face. Poirot beckoned from the stairs.':'\nPoirot was already at the foot of the stairs. “Hastings! I have a post for you.”');
  case 7:return s.waiting?(s.strayed?'I stole as far as the bend. A tremendous bump sent me hurrying back.':s.listened?'I heard a fly against a window. Presently it stopped. I found myself wishing it would begin again.':'I studied each of the doors in succession. Eventually I had sufficient leisure to study them all over again.')+
- '\nTwenty minutes later Poirot came round the corner. “Well?”':'“Remain here, just this side of the baize door. Observe everything.”\n“But what am I to look for?”\n“Everything.”\nHe went off down the passage.';
+ '\nExactly five minutes later Poirot came round the corner. “Well?”':
+ (s.risk==='delayed'?'“And now, Hastings, my five minutes. Kindly do nothing at all.”':'“Give me five minutes, Hastings. Stay just here.”')+
+ '\nHe stationed me by the baize door.\n“What am I to look for?”\n“Everything.”\nHe went off down the passage.';
  default:return ending(s);
  }
 }
@@ -107,6 +129,7 @@ function consult(s){
  if(s.at===6)return s.arrest==='arrest'?'“To arrest a man takes a moment. To undo it we must work fast. First, a little experiment.”':s.disclosed?'“One can be very accurate, Hastings, and do a great deal of harm.”':'“He has made us do a great deal of work to establish a fact he could have given us in a sentence.”';
  if(knows(s,'slip')||knows(s,'trap'))return '“You have observed when he wishes to be believed. Let us keep that between ourselves. Japp must have facts.”';
  if(knows(s,'Case')&&s.at<5)return '“If a man packs before he receives his invitation, Hastings, I should like to know how he came to expect it.”';
+ if(s.at<2&&away(s))return '“Alfred does not know Japp has gone to the farm. I should like him to tell us what happened there before he finds out.”';
  if(s.at===5||s.at<2)return '“Give Japp a fact he can verify for himself. It is a very great compliment to pay a policeman.”';
  if(knows(s,'waited'))return '“Why wait for an audience if you wish the performance to be private?”';
  return '“He objects to a lady’s name being mentioned. Very well. Remove the necessity. Watch what happens.”';
@@ -115,7 +138,9 @@ function promptVII(s,n){
  if(s.at===7)return s.waiting?'Poirot was waiting for my report.':'I had only to watch and listen.';
  if(s.at===6)return 'Poirot beckoned from the stairs.';
  if(s.at===1)return 'We were expected in the drawing room.';
- if(s.warning)return 'John’s hand was still outstretched.';
+ if(s.at===4&&s.warning)return 'John’s hand was still outstretched.';
+ if(s.at===5&&s.risk==='imminent')return 'The minute hand was very near the eleven.';
+ if(s.at===0&&s.risk==='urgent')return 'The chauffeur was looking the other way. Japp waited.';
  if(away(s))return ['Poirot consulted his watch.','It would not take Japp long to find Flo.','We had very little time before the inspector returned.'][n-1];
  return ['Japp closed his watch.','“One fact, Captain.” Japp reached for his hat.','The constable had his hand on the door.'][n-1];
 }
@@ -141,15 +166,21 @@ function intent(s,raw){
  if(!question&&/^(?:(?:i|we|let's|please) )?(?:move (?:along|on)|continue|wrap up(?: the question)?|go on|carry on|next|leave|finish)$/.test(q)&&[1,6].includes(a))return pick(0);
  if(a<=1){
   if(a===1&&!question&&/enter|go in|into the house|drawing room|show japp|take poirot/.test(q))return pick(0);
-  if(a===0&&/voice|mace|photograph|bluff|pretend/.test(q))return pick(0);
-  if(a===0&&/character|vouch|why an hour/.test(q))return pick(1);
+  if(away(s)&&/\b(ask|tell|show|speak to) (?:inspector )?japp\b/.test(q))return topic('absent');
+  if(a===0&&away(s)){
+   if(/bluff|pretend|stairs|let .*think/.test(q))return pick(0);
+   if(/why|what.*hour|why.*time/.test(q))return pick(1);
+  }else if(a===0){
+   if(/voice|heard .*speak|photograph|ask mace/.test(q))return pick(0);
+   if(/character|vouch|can be trusted|trustworthy/.test(q))return pick(1);
+  }
  }
  if(crowd&&!question&&/tell|announce|reveal|expose|name john/.test(q)&&/john|loves/.test(q)&&!/without|avoid|keep|spare/.test(q))return a===4&&s.warning?pick(1):a===3?pick(1):topic('discretion');
- if(a===2&&/lady|woman|her name/.test(q))return pick(1);
+ if(a===2&&/lady|woman|her name|reputation/.test(q))return pick(1);
  if(a===2&&/wait|silent|silence|say nothing/.test(q))return pick(0);
  if(a===3&&/private|quietly|protect|discreet/.test(q))return pick(0);
  if(a===3&&/let him|let alfred|say nothing/.test(q))return pick(2);
- if(a===4&&!question&&/poirot|keep|let him|silence|say nothing/.test(q))return pick(0);
+ if(a===4&&!question&&(/poirot|keep|let him|silence|say nothing|let japp/.test(q)||away(s)&&!s.warning&&/wait for japp/.test(q)))return pick(0);
  if(a===5&&!raw.trim().endsWith('?')&&!/\b(?:never|don't|refuse|not)\b/.test(q)&&/give|hand|tell|show|call|interview|send|find|present|ask japp|slip/.test(q)){
   if(girls)return pick(0);
   if(/raikes|farm|walk|account|lady/.test(q))return pick(1);
@@ -158,6 +189,7 @@ function intent(s,raw){
  if(a===6&&!question&&/upstairs|follow|go up|climb|corridor/.test(q))return pick(0);
  if(a===7){
   if(!s.waiting&&/leave my post|disobey|sneak|follow|round the corner|open the door|go through/.test(q))return {stray:true};
+  if(s.waiting&&/nothing|didn't hear|heard no|not a sound|conceal/.test(q))return pick(0);
   if(s.waiting&&/heard|tell|report|admit|fly|window/.test(q))return pick(1);
   if(/wait|watch|nothing|stand|stay/.test(q))return pick(0);
   if(/listen|close my eyes/.test(q))return pick(1);
@@ -180,6 +212,7 @@ function reply(s,k){
  case 'consult':return consult(s);
  case 'quiet':return s.waiting?'“Hastings, what did you hear?”':'I took one step, remembered my instructions and took it back again.';
  case 'seat':note(s,'Evelyn');return 'I made for the vacant chair. Miss Howard removed her elbow exactly far enough to let me pass. “I can see very well from here, thank you.”';
+ case 'absent':return 'Japp was already on his way to Abbey Farm. I had only Poirot to address.';
  case 'facts':return knows(s,'waited')?'My difficulty was that a man so anxious to avoid the girls should have waited for them.':'The question was who could speak for the gentleman at six. I consulted my notes.';
  case 'discretion':return s.at===7?'I was alone with my thoughts. I kept them to myself.':'I got as far as “John” before I remembered how many people were listening.';
  case 'hunch':return 'I kept that supposition to myself. A question mark seemed advisable.';

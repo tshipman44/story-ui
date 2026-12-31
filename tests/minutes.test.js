@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import handler from '../api/aside.js';
 const read=p=>fs.readFileSync(new URL('../public/'+p,import.meta.url),'utf8');
 const reader=read('breakfast/app.js');
-const {fresh,act,options,inherit,reading,consult,ending,voiceVII,nudge}=vm.runInNewContext(read('five-minutes/story.js')+';({fresh,act,options,inherit,reading,consult,ending,voiceVII,nudge})');
+const {fresh,act,options,inherit,reading,consult,ending,voiceVII,nudge,hourVII,premiseVII}=vm.runInNewContext(read('five-minutes/story.js')+';({fresh,act,options,inherit,reading,consult,ending,voiceVII,nudge,hourVII,premiseVII})');
 const chapters=['arrival','breakfast','broken-cup','grey-cells','discretion','identification','five-minutes'];
 function load(i,files={},search=''){
  const context={location:{search},document:{body:{dataset:{chapter:['arrival','breakfast','cup','grey','discretion','identification','five-minutes'][i]}}},URLSearchParams,
@@ -102,4 +102,53 @@ test('a private report can be typed and action pressure cannot be triggered by r
  act(a,'Give Japp the facts about Mrs Raikes privately');
  assert.equal(a.arrest,'delay');assert.equal(a.disclosed,false);
  assert.equal(a.delays,0);
+});
+
+test('the title belongs to each opening, and the watch agrees with the dialogue',()=>{
+ const clock=s=>{const [h,m,period]=hourVII(s).split(/[. ]/);return ((+h%12)+(period==='pm'?12:0))*60+Number(m)};
+ for(const risk of ['urgent','imminent','delayed']){
+  const s=start(risk),gate=clock(s);
+  assert.match(reading(s),/five minutes/i);
+  assert.match(premiseVII(s),/five minutes/i);
+  if(risk==='imminent')assert.match(reading(s),/five to twelve/);
+  if(risk==='urgent')assert.match(reading(s),/in private, Inspector/);
+  if(risk==='delayed')assert.match(reading(s),/If possible, nothing/);
+  act(s,0);
+  if(risk==='urgent'){
+   assert.equal(clock(s)-gate,5);
+   assert.match(reading(s),/compliments to Mrs Raikes/);
+  }
+  if(risk==='imminent')assert.match(reading(s),/Four minutes/);
+  while(s.at<5)act(s,0);
+  if(risk==='delayed')assert.equal(clock(s)-gate,60);
+  if(risk==='imminent')assert.match(reading(s),/One minute/);
+  act(s,1);
+  if(risk==='imminent')assert.equal(clock(s)-gate,5);
+  act(s,0);
+  const before=clock(s);
+  assert.match(reading(s),/five minutes/i);
+  s.ms+=360000;assert.equal(clock(s),before);
+  act(s,1);assert.equal(clock(s)-before,5);
+  assert.match(reading(s),/five minutes later/);
+  act(s,0);assert.equal(clock(s)-before,5);
+  assert.match(ending(s),/Twice/);
+ }
+});
+test('the speaker, the witness and the extent of Hastings’s knowledge are explicit',()=>{
+ for(const risk of ['urgent','imminent']){
+  const s=start(risk);
+  assert.match(options(s)[0],/^Ask Japp to check whether Mace/);
+  assert.match(options(s)[1],/Japp/);
+  assert.match(options(start(risk,['voice']))[0],/^Tell Japp that Mace/);
+  act(s,'Ask Japp whether Mace knew the voice');assert.equal(s.proof,1);
+  act(s,0);assert.match(options(s)[1],/Alfred/);
+ }
+ const d=start('delayed');
+ act(d,'Ask Japp whether Mace knew Alfred’s voice');
+ assert.equal(d.at,0);assert.match(d.aside.text,/Abbey Farm/);
+ act(d,'ask Poirot why an hour matters');act(d,0);act(d,0);act(d,0);
+ assert.match(options(d)[0],/^Wait for Japp/);
+ act(d,0);act(d,0);act(d,0);act(d,0);
+ act(d,'Tell Poirot I heard nothing');
+ assert.equal(d.trail[7],0);
 });
