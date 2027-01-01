@@ -21,7 +21,11 @@ function viewHouse(s,first,lower=null){
    last[level]=i;
    const [,x,title,account,k,label]=rooms[i],seen=knows(s,k);
    for(const b of choices)b.setAttribute('aria-pressed',String(Number(b.dataset.room)===i));
-   detail.style.backgroundPosition=(4*x-50)/3+'% '+(down?76:83)+'%';
+   // Use the same right-hand door as the corridor scene, even on narrow screens.
+   const gallery=k==='baize';
+   detail.style.backgroundImage=gallery?'url(/five-minutes/corridor.webp)':'';
+   detail.style.backgroundSize=gallery?'cover':'';
+   detail.style.backgroundPosition=gallery?'right center':(4*x-50)/3+'% '+(down?76:83)+'%';
    detail.setAttribute('aria-label',title);
    $('roomNotes').innerHTML='<h3>'+title+'</h3>'+paras(account(s))+
     (seen?paras(evidence[k][1]):'')+(k==='door'&&knows(s,'thread')?paras(evidence.thread[1]):'');
