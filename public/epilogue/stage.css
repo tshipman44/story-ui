@@ -1,0 +1,35 @@
+@font-face{font-family:Hand;src:url(Hand.woff);font-display:swap}
+.ink{font:1.47rem/1.15 Hand,cursive;color:#25486b}
+#familyTitle{display:none}
+#scene .room{background-size:cover;background-position:center;filter:blur(10px) brightness(.57)}
+#scene .title{top:5%}
+#scene h1{font-size:min(7cqw,5.6cqh)}
+#scene .title svg{width:84px}
+#stage{width:min(100cqw,92cqh);top:54%;background:none}
+#stage:before{display:none}
+#picture,.still,#labels{position:absolute;inset:0}
+#picture,.still{background:url(thursday.webp) no-repeat;background-size:201% 201%}
+#labels button{position:absolute;transform:translate(-50%,-50%)}
+#labels .tag{transform:translate(-50%,-50%) rotate(-1.5deg);min-height:32px}
+#labels .face{width:34%;height:46%;border-radius:50%}
+#labels .lens{width:44px;height:44px;display:grid;place-items:center}
+#labels .hotspot{position:relative;inset:auto;box-shadow:0 2px 8px #351a1399}
+#labels .lens:hover .hotspot{background:#82532e}
+#labels .tag:hover{background:#fff1bf}
+#scene[data-stage=end] .colophon{display:block;bottom:4%;letter-spacing:.24em}
+#passage.incident p{white-space:pre-line}
+#scene[data-stage=end] #labels{display:none}
+#scene[data-stage=end] #picture{animation:rest 2s steps(20) both}
+@keyframes rest{from{filter:brightness(1.04)}to{filter:brightness(.89) sepia(.13)}}
+@media(max-width:900px){
+ #scene{height:clamp(282px,86vw,420px)}
+ #stage{top:55%;width:min(100cqw,110cqh)}
+ #scene .title{top:4.4%}
+ #scene h1{font-size:clamp(1.38rem,6.6cqh,2rem);padding-top:1px}
+ #scene[data-stage=end] .colophon{bottom:2%}
+ #scene[data-stage=end] #stage{top:54%}
+ #leaf{padding-top:19px}
+ #labels .tag{font-size:.88rem}
+}
+@media(max-height:600px){#scene{height:268px}#scene .title svg{display:none}}
+@media(prefers-reduced-motion:reduce){#scene[data-stage=end] #picture{animation:none}}

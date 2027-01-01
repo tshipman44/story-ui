@@ -83,3 +83,11 @@ At Kensington the reader can leave a theory for the finale. The notes to counsel
 Continue from XI or open `/last-link/`. The private deduction sheet supports a principal, an accomplice, a method, an intended night and a short explanation. The prior sealed account is available to reread or explicitly copy. The sheet works offline. A separate unchecked option, when Gemini is configured, sends only the explanation for interpretation. A model response is limited to three flags and cannot supply the solution or decide a charge.
 
 For the epilogue, read the completed XII save linked to the current XI run. `sheet` records the original choices, `reason` the interpretation, and `methodRight`, `caughtMonday`, `linkedNight`, `solvedTrap`, `guided`, `partner`, `proof`, `slip`, `bluff` and `kept` record how Hastings participated. Omitted flags are false. Mary always speaks in public. Only a confirmed third unsupported public accusation ends the inquiry. The epilogue is a separate chapter. Run `node --test tests/*.test.js` to check all twelve chapters.
+
+### XIII · Poirot Explains
+
+Continue from a completed XII or open /epilogue/ directly. Opening it without a linked save gives the ordinary timeline and no unearned deductions. Poirot accepts typed questions during the interview. When enabled, the existing Gemini service receives unrecognised questions with a scene number and the survival flag. It cannot change chapter state. The notebook keeps the private deduction sheet separate.
+
+The manuscript opens after the garden. First edits start on page IX. Read draft previews the selected text without marginalia or private questions. The ending appends page XIII. The chapter menu links to /epilogue/casebook.html after a volume has been filed. Copies and edits live in this origin’s localStorage under styles.volumes.v1 and survive chapter replays, but not clearing site data. Use Print to keep a separate copy. No database changes.
+
+Run node --test tests/*.test.js to exercise the chapter chain, private interview, archive and Gemini boundary.
