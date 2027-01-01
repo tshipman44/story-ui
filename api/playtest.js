@@ -68,6 +68,10 @@ export default async function handler(req,res){
  res.setHeader('X-Content-Type-Options','nosniff');
  const reply=(status,data)=>res.status(status).json(data);
  if(!password||!url||!key)return reply(503,{error:'Playtest unavailable'});
+ if(req.method==='GET'&&req.query?.health==='1'){
+  try{await db('select=id&limit=1');return reply(200,{ok:true})}
+  catch{return reply(503,{ok:false})}
+ }
  if(req.method!=='POST')return reply(405,{error:'POST required'});
  if(!req.headers['content-type']?.startsWith('application/json')||req.headers['sec-fetch-site']==='cross-site'||
     (req.headers.origin&&req.headers.origin!=='https://'+req.headers.host))return reply(403,{error:'Invalid origin'});

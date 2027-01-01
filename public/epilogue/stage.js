@@ -130,7 +130,7 @@ function showStage(s){
   const b=document.createElement(kind==='face'?'span':'button');b.style.left=x+'%';b.style.top=y+'%';b.className=kind;
   if(kind==='tag')b.textContent=label;
   else if(kind==='lens')b.innerHTML='<span class="hotspot"><svg class="icon"><use href="#'+(knows(s,label)?'spark':'lens')+'"/></svg></span>';
-  if(kind==='face')b.setAttribute('aria-hidden','true');
+  if(kind==='face'){b.dataset.person=label;b.setAttribute('aria-hidden','true')}
   else b.setAttribute('aria-label',kind==='lens'?evidence[label][0]:label);
   if(kind==='lens')b.dataset.clue=label;
   b.onclick=fn;labels.append(b);

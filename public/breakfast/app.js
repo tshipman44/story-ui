@@ -252,11 +252,12 @@ function render(scroll=false){
  $('progress').innerHTML=done?'End of Chapter '+number:'<span aria-hidden="true">'+Array.from({length:8},(_,n)=>'<b class="'+(n<=s.at?'done':'')+'"></b>').join('')+'</span>Part '+(s.at+1)+' of 8';
  if(epilogue)afterXIII(s);
  promptLead();if(done)$('moves').firstChild.classList.add('strong');
+ window.stylesTrial?.screen(s,scroll);
  if(scroll){window.scrollTo(0,0);if(document.activeElement===$('action'))$('action').blur()}
 }
 function cancelReply(){
  if(!pending)return;
- pending.abort();pending=null;
+ window.stylesTrial?.answer(pending.trial,'interrupted');pending.abort();pending=null;
  $('passage').removeAttribute('aria-busy');
 }
 const sentAway='John rang for the motor.\n“You have accused people three times, Hastings, and proved nothing. There is a train in twenty minutes.”\nI had never before been packed for with such dispatch.';
@@ -299,19 +300,20 @@ function takeTurn(s,input){
  }
  return false;
 }
-function play(input){
+function play(input,trial){
  const view=currentView();
- if(epilogue&&interceptXIII(view,input))return;
- if(twelfth&&interceptXII(state,input))return;
+ if(epilogue&&interceptXIII(view,input))return window.stylesTrial?.answer(trial,'dialog');
+ if(twelfth&&interceptXII(state,input))return window.stylesTrial?.answer(trial,'dialog');
  cancelReply();
  clock();
  const request=(staged?takeTurn(view,input):openingTurn(view,input))&&!localScene(view)&&!(seventh&&state.at===7)&&available&&$('improvise').checked&&input.length>=2;
  $('action').value='';save();render(true);
- if(request&&view.aside)improvise(view);
+ if(request&&view.aside)improvise(view,trial);
+ else window.stylesTrial?.answer(trial,'local');
 }
-async function improvise(s){
+async function improvise(s,trial){
  const entry=s.history[s.history.length-1], aside=s.aside;
- const controller=new AbortController();pending=controller;
+ const controller=new AbortController();pending=controller;controller.trial=trial;
  const timer=setTimeout(()=>controller.abort(),5100);
  const passage=$('passage');
  passage.setAttribute('aria-busy','true');
@@ -333,6 +335,7 @@ async function improvise(s){
    if(line)line.textContent=aside.text;
    if(epilogue)afterXIII(s);
    passage.removeAttribute('aria-busy');
+   window.stylesTrial?.answer(trial,entry.improvised?'Gemini':'fallback');
   }
  }
 }
@@ -346,7 +349,7 @@ $('improvise').onchange=()=>{
 fetch('/api/aside',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{
  available=data?.enabled===true;$('improv').hidden=!available||currentView().at>=8||localScene(currentView());
 }).catch(()=>{});
-$('type').onsubmit=e=>{e.preventDefault();const a=$('action').value.trim();if(a)play(a);else $('action').focus()};
+$('type').onsubmit=e=>{e.preventDefault();const a=$('action').value.trim();if(a)play(a,window.stylesTrial?.typed(a));else $('action').focus()};
 function pop(title,body){
  $('modalTitle').textContent=title;$('body').innerHTML=body;
  if(!$('modal').open)$('modal').showModal();
