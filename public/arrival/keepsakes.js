@@ -20,12 +20,12 @@ const scenery={
  view:['The long window','There was a smudge on the pane at just the height of my forehead.','Try the view','By leaning forward until my forehead touched the glass I could see the whole of the path. I now knew the origin of the smudge.']
 };
 const lensScenes=[
- [['approach',63,34],['face0',17,80,'loose']],
- [['roses',77,36],['face1',19,65,'loose']],
- [['face2',36,58],['windows',77,42]],
- [['face3',18,55,'loose'],['face4',75,68,'loose']],
- [['face5',81,58,'loose'],['sandwiches',37,49]],
- [['face6',50,69],['view',68,34]],
- [['notices',41,27],['shelf',11,58]],
- [['face8',16,61],['face7',79,43,'loose']]
+ [['approach',86,23],['face0',37,68]],
+ [['roses',89,54],['face1',42,79]],
+ [['face2',51,63],['windows',79,40]],
+ [['face3',37,76],['face4',75,70]],
+ [['face5',88,10],['sandwiches',14,72]],
+ [['face6',14,89],['view',57,38]],
+ [['notices',24,16],['shelf',24,55]],
+ [['face8',30,86],['face7',58,44]]
 ];

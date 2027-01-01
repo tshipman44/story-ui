@@ -43,11 +43,12 @@ const scenery={
 };
 // Keep the carpet at its original scale. Its three targets live on the floor.
 const lensScenes=[
- [[nearby[0],83,65,'loose'],['chair',13,59]],
- [[nearby[1],81,57],['light',21,20]],
- [],[],
- [[nearby[4],79,67,'loose'],['light',21,20]],
- [[nearby[5],71,62,'loose'],['books',50,71]],
- [[nearby[6],71,62,'loose'],['books',50,71]],
- [[nearby[7],22,59,'loose'],['chimney',53,61]]
+ [[nearby[0],25,88],['chair',18,43]],
+ [[nearby[1],92,71],['light',11,19]],
+ [],
+ [],
+ [[nearby[4],77,64],['light',10,17]],
+ [[nearby[5],35,80],['books',12,76]],
+ [[nearby[6],35,80],['books',12,76]],
+ [[nearby[7],53,72],['chimney',19,49]]
 ];

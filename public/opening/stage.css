@@ -1,0 +1,81 @@
+/* Leave the same space above and below the film for the title and name slips. */
+body[data-chapter] #scene.mounted #tableau{
+ display:flex;align-items:end;justify-content:center;gap:clamp(6px,2cqw,20px);
+ top:52%;width:min(100cqw,110cqh,900px);background-size:100% 100%;
+ box-shadow:0 0 0 1px #f8cb814a,0 7px 34px #160b066b;
+}
+#scene.mounted .title{top:7.7%;transform:translateY(-50%);text-shadow:0 2px 6px #1f1109}
+#scene.mounted h1{padding:2px 0;font-size:clamp(1.2rem,min(7cqw,6.8cqh),3.8rem)}
+#scene.mounted .border{inset:7px;z-index:0}
+#scene.mounted .title .eyebrow{font-size:clamp(.57rem,2cqh,.82rem)}
+#scene.mounted .colophon{display:none}
+#tableau:before{background:linear-gradient(115deg,#ffe79c12,transparent 35%,transparent 85%,#27110019);animation:glow 6s ease-in-out infinite alternate}
+@keyframes glow{to{opacity:.22}}
+#tableau button.player{
+ position:static;display:flex;align-items:center;justify-content:center;
+ transform:none;margin-bottom:clamp(-65px,-11.45cqh,-39px);height:clamp(44px,11cqh,65px);
+ cursor:pointer;max-width:45%;min-width:0;
+}
+.player .signature{
+ color:#402614;background:linear-gradient(100deg,#e8d09b,#fff5d8,#eed8aa);
+ border:1px solid #7e5328;outline:1px solid #f3ddaf;border-radius:3px;
+ box-shadow:1px 5px 13px #2116077a;
+ margin:0;padding:3px clamp(6px,2.6cqw,17px);
+ font:italic clamp(.82rem,3.5cqw,1.35rem)/1.28 Lora,serif;white-space:nowrap;
+ transform:rotate(-1deg);transition:transform .16s steps(3)
+}
+.player .signature:after{content:' ›';color:#8d3528}
+.player:nth-child(even) .signature{transform:rotate(1deg)}
+#tableau[data-frame="07"] .player{max-width:31%}
+#tableau[data-frame="07"] .signature{font-size:clamp(.66rem,2.9cqw,1.24rem);padding-inline:4px;white-space:normal}
+.player .faceTarget{position:absolute;transform:translate(-50%,-50%);border-radius:45%;aspect-ratio:1;min-height:44px;min-width:44px}
+.player:is(:hover,:focus-visible) .signature{transform:translateY(-2px);background:#fff2cd}
+.player:focus-visible .faceTarget{outline:2px solid #ffe5ad}
+#tableau button.spot{width:15%;border-radius:50%}
+#tableau button.spot .seal{bottom:auto;right:auto;left:64%;top:60%;translate:-50% -50%;pointer-events:none}
+#tableau[data-frame="04"] [data-find=face5] .seal{left:88%}
+#tableau[data-frame="10"] [data-find=desk] .seal{top:38%}
+#tableau[data-frame="15"] [data-find=pair]{width:48%;aspect-ratio:4}
+#tableau[data-frame="15"] [data-find=pair] .seal{left:50%}
+#scene.mounted .room{animation:none}
+#scene:not(.mounted)[data-scene="8"] .room{background-position:center}
+@media(max-width:900px){
+ body[data-chapter] #scene.mounted{height:clamp(298px,94vw,min(470px,57svh))}
+ body[data-chapter] #scene.mounted #tableau{width:min(100cqw,106cqh)}
+ #scene.mounted .title{top:8.6%}
+ #scene.mounted .title h1{font-size:clamp(1.3rem,6.6cqh,2.25rem)}
+}
+@media(max-height:560px){
+ body[data-chapter] #scene.mounted{height:268px}
+ #scene.mounted .title h1{font-size:1.17rem}
+ #tableau .player .signature{font-size:.78rem;padding:1px 6px}
+ #tableau[data-frame="07"] .signature{font-size:.64rem}
+ #tableau button.player{margin-bottom:-36px}
+}
+/* Place the glass just beside the particular detail it examines. */
+#tableau button[data-find=envelope] .seal,
+#tableau button[data-find=coin] .seal,
+#tableau button[data-find=ring] .seal,
+#tableau button[data-find=face0] .seal{left:87%;top:79%}
+#tableau button[data-find=face7] .seal{left:79%;top:82%}
+#tableau button[data-find=boot] .seal{top:84%}
+#tableau button[data-find=approach] .seal{left:17%;top:80%}
+#tableau button[data-find=saucer] .seal{top:18%}
+#tableau .blink{
+ position:absolute;translate:-50% -50%;aspect-ratio:1;border-radius:50%;overflow:hidden;
+ pointer-events:none;opacity:0;background:radial-gradient(circle at 55% 37%,#ffc595,#df9361 54%,#a35030 90%);
+ box-shadow:inset 0 -1px 2px #5e2f20b0,0 1px 2px #5e2f20aa;
+ animation:closeEyes 6s steps(1,end) infinite;
+}
+.blink:after{
+ position:absolute;content:"";inset:23% 1% 28%;border-radius:50%;
+ border-bottom:clamp(1px,.28cqw,2px) solid #6a311a;box-shadow:0 1px 0 #ffcb956b;
+}
+@keyframes closeEyes{
+ 0%,43%,46%,100%{opacity:0}
+ 43.1%,45.4%{opacity:1;clip-path:inset(0 0 44%)}
+ 43.8%{opacity:1;clip-path:inset(0)}
+}
+@media(min-width:901px){
+ #scene.mounted .title{top:max(8%,calc(26% - min(16.667cqw,150px)))}
+}

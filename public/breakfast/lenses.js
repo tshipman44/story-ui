@@ -36,25 +36,33 @@ function markLenses(s){
   b.querySelector('.seal').innerHTML=seen?'✓':'<svg class="icon"><use href="#lens"/></svg>';
  }
 }
+function lensPositions(s){
+ if(cup&&s.alive&&s.at===0)return [['saucer',46,89],['chair',51,43]];
+ return lensScenes[s.at]||[];
+}
 function showLenses(s,picture){
  const board=$('tableau'),floor=cup&&(s.at===2||s.at===3);
  if(cup){
   $('floor').hidden=$('hint').hidden=!floor;
   $('scene').classList.toggle('investigate',floor);
  }
- board.hidden=floor||s.at===8;
+ board.hidden=floor||s.expelled===true||(s.at===8&&!cup);
+ $('scene').dataset.scene=s.at;
  $('scene').classList.toggle('mounted',!board.hidden);
- if(board.dataset.at!==String(s.at)){
-  board.dataset.at=s.at;
+ const shot=s.at+'-'+picture;
+ if(board.dataset.at!==shot){
+  board.dataset.at=shot;
+  warmOpening(s);
   board.replaceChildren();
   if(!board.hidden){
    board.style.backgroundImage='url(/'+picture+'.webp)';
-   for(const [key,x,y,kind='spot'] of lensScenes[s.at]){
-    const b=document.createElement('button'),item=lensInfo(key);
-    b.className=kind;b.dataset.find=key;
+   const frame=picture.split('/')[1];
+   board.dataset.frame=frame;
+   openingPlayers(board,frame);
+   for(const [key,x,y] of lensPositions(s)){
+    const b=document.createElement('button');
+    b.className='spot';b.dataset.find=key;
     b.style.left=x+'%';b.style.top=y+'%';
-    if(kind==='loose')b.innerHTML='<span aria-hidden="true" class="miniature" style="background-position:'+item.tile+'"></span>';
-    if(kind==='prop')b.innerHTML='<span id="art" aria-hidden="true">'+prop(item.prop)+'</span>';
     board.append(b);
    }
   }
@@ -68,7 +76,7 @@ function showLenses(s,picture){
 function lensArt(item){
  if(item.prop)return '<div class="flipper"><button class="piece"></button></div>';
  if(item.view){
-  const [,x,y]=lensScenes[state.at].find(([id])=>id===item.key);
+  const [,x,y]=lensPositions(state).find(([id])=>id===item.key);
   // Same crop as the stage, including the square rooms.
   return '<div class="field"><div id="focusPhoto" style="--fx:'+x+'%;--fy:'+y+'%"></div></div>';
  }

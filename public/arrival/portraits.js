@@ -3,7 +3,10 @@ function portrait(i){
  return '<span class="likeness" data-face="'+i+'" aria-hidden="true" style="background-position:'+position+'"></span>';
 }
 function showCompany(s){
- const ids=rooms[s.at][4],company=$('company');
+ const company=$('company');
+ // Only the floor close-up still needs a separate portrait of the witness.
+ const ids=s.at===2||s.at===3?rooms[s.at][4]:[];
+ company.hidden=!ids.length;
  $('scene').dataset.scene=s.at;
  if(company.dataset.at===String(s.at))return;
  company.dataset.at=s.at;company.replaceChildren();

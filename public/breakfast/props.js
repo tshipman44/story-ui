@@ -49,12 +49,12 @@ const scenery={
  shelves:['The books','A volume of the Encyclopaedia Britannica projected a little beyond its fellows.','Pull it out','I had hoped for a secret spring. I obtained, instead, a perfectly straightforward account of the manufacture of jam.']
 };
 const lensScenes=[
- [['envelope',34,74,'prop'],['teapot',87,76]],
- [['note',24,53,'prop'],['mirror',13,19]],
- [['blotter',20,57,'prop'],['desk',25,29]],
- [['ring',34,73,'prop'],['landscape',17,32]],
- [['latch',82,56,'prop'],['lamps',21,23]],
- [['summons',24,71,'prop'],['clock',50,34]],
- [['coin',72,68,'prop'],['shelves',21,33]],
- [['pair',35,71,'prop'],['teapot',87,76]]
+ [['envelope',51,78],['teapot',83,68]],
+ [['note',70,65],['mirror',18,28]],
+ [['blotter',17,70],['desk',39,86]],
+ [['ring',49,65],['landscape',20,22]],
+ [['latch',85,44],['lamps',13,20]],
+ [['summons',46,51],['clock',16,39]],
+ [['coin',47,51],['shelves',18,40]],
+ [['pair',34,79],['teapot',81,72]]
 ];
