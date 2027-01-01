@@ -34,3 +34,8 @@ select{max-width:100%;font:1rem Sans;display:block;margin:8px 0;padding:8px}
 .reading .confidence{background:none;border:0;padding:0;margin-inline:0;font-style:normal}
 .reading .folio{padding-bottom:24px;border-top:1px solid #9e8866}
 @media print{body,#pageText{background:white;box-shadow:none;border:none;padding:0}.toolbar,.actions,.ink,.ribbon{display:none}.folio{break-after:page}#editor{max-width:none}.plate{print-color-adjust:exact;max-height:200px}.confidence{background:none;border:none}.copy{font-size:12pt}}
+
+#return{color:#ffdf9a}
+#return:hover{text-decoration:underline}
+@media(max-width:390px){.toolbar{padding:0 10px;font-size:.83rem}}
+@media(max-width:330px){.toolbar{font-size:.77rem;padding:0 7px}}

@@ -38,6 +38,7 @@ function inherit(s,x,earlier=[]){
  return s;
 }
 function credits(s){
+ if(s.archivedCredit)return [s.archivedCredit];
  const f=s.facts,g=s.sheet||{},names=[g.lead,g.ally],a=[];
  if(s.alive)a.push('You took that bottle to Wilkins. I have been congratulated on the solution of this case. Mrs Inglethorp is in a position to congratulate you herself.');
  if(names.includes('Alfred')&&names.includes('Evelyn'))a.push('On your paper, together, the two people who had taken such exquisite pains to be seen quarrelling. You had them both, Hastings.');
@@ -68,6 +69,7 @@ const marriage='“Those two were quite prepared to spend fifty years waiting fo
 const jeopardy=s=>s.alive?'“Years in prison, yes. It is a very long time to take from a man.”\n“Would you do it again?”\nPoirot folded the napkin once, very exactly. “Yes.”':hanging;
 const hanging='“You wish to know if I was afraid. Yes, Hastings. I was afraid.”\nHe took some time over the sugar.\n“I should do precisely as I did.”';
 function options(s){
+ if(s.returnVisit)return ['Go through my deductions with Poirot.',...(s.bookURL?['Back to my manuscript']:[]),s.resumeLabel];
  switch(s.at){
  case 0:return ['Ask to see Poirot’s corrections.','“You’ve crossed out ‘little’ again.”'];
  case 1:return ['“When could you have cleared John?”','Ask why he kept me in the dark.','Go through my deductions with Poirot.'];
@@ -81,6 +83,7 @@ function options(s){
  }
 }
 function reading(s){
+ if(s.returnVisit)return '“Just one more question, Poirot.”\nHe put a finger between the pages to keep my place. “Only one, Hastings?”';
  const f=s.facts;
  switch(s.at){
  case 0:return 'On the first Thursday after John came home I took the manuscript of this affair to Leastways Cottage.\nPoirot read for twenty minutes without speaking. I counted the strokes of his pen. At the forty-third I could bear it no longer.\n“Is it very bad?”\n“My dear Hastings, I am still upon the first page.”';
@@ -100,7 +103,7 @@ function ending(s){
  if(s.error)return '“Hastings. You have made an error of three shillings and sixpence.”\n“Have I?”\nHe looked at me for quite a long time.\n“I am afraid, my friend, that I cannot possibly put it right before Thursday.”\n“And the following Thursday?”\n“That,” said Poirot, “will depend upon your arithmetic.”';
  return (s.trail[7]?'“When may I come again?”\nHe looked surprised. “I thought we had arranged for Thursday.”':'“No,” I said. “As a matter of fact, I needn’t go at all.”')+'\nI moved the geranium a little to the left so that we could both see down the lane. I waited for him to move it back.\nWe sat there until it was too dark to see the lane.\nThe geranium remained where I had put it.';
 }
-function nudge(s){return s.at===8?0:Math.min(3,Math.max(s.asides-1,s.ms>300000?2:0))}
+function nudge(s){return s.returnVisit||s.at===8?0:Math.min(3,Math.max(s.asides-1,s.ms>300000?2:0))}
 function promptXIII(s){return s.at===6?'Your pages will keep. You may put them away whenever you like.':s.at===7?'The tea was getting cold.':options(s)[0]}
 function ask(s,q){
  const f=s.facts;
@@ -147,6 +150,10 @@ function ask(s,q){
 }
 function intent(s,raw){
  const q=raw.toLowerCase().replaceAll('’',"'");
+ if(s.returnVisit){
+  const answer=ask(s,q);
+  return answer?{text:answer}:{};
+ }
  if(s.at===7&&!/\b(?:not|never|don.t|won.t|avoid)\b/.test(q)&&/\b(?:add|subtract|miscalculate|make|leave|put|slip|enter|write|wrong|misadd|miscount|miscalculate|misstate|overstate|alter|introduce|overcharge|err|repeat|fudge|insert|deduct|inflate|copy|deliberate\w*|undercharge)\b/.test(q)&&/(?:\b3\s*(?:s\.?\s*|\/\s*|shillings?\s*(?:and )?)6|(?:three|3) (?:shillings? )?(?:and |& )?(?:six|6)\b|three and sixpence|3s ?6d|(?:three|3) shillings? and sixpence|emily.s (?:old )?(?:error|mistake))/.test(q))return {error:true};
  if(s.at===0&&/^(?:ask to see|read|look at|see|show me|check).*correct/.test(q))return {move:0};
  if(s.at===1&&/clear.*john|john.*(?:trial|cleared)|prevent.*trial/.test(q)&&!/hang|prison/.test(q))return {move:0};
@@ -163,7 +170,7 @@ function intent(s,raw){
  const text=ask(s,q);return text?{text}:{};
 }
 function act(s,input){
- if(s.at>=8)return;
+ if(s.at>=8||s.returnVisit&&typeof input!=='string')return;
  const raw=typeof input==='string'?input.trim().slice(0,240):'',d=raw?intent(s,raw):{};
  const a=s.at,i=raw?d.move:input;
  const before=reading(s),label=raw||options(s)[i];

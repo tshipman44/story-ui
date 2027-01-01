@@ -33,3 +33,10 @@
 }
 @media(max-height:600px){#scene{height:268px}#scene .title svg{display:none}}
 @media(prefers-reduced-motion:reduce){#scene[data-stage=end] #picture{animation:none}}
+
+#leaf.visiting{display:flex;flex-direction:column}
+.visiting #hour,.visiting #progress{display:none}
+.visiting #type{margin-top:20px}
+.visiting #moves{order:1;margin-bottom:0}
+.visiting #moves button:last-child{color:var(--deep);font-weight:bold}
+.visiting #passage q{white-space:pre-line}

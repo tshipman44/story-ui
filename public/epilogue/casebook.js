@@ -4,7 +4,7 @@ const params=new URLSearchParams(location.search);
 let list=[];
 try{list=volumes(localStorage)}catch{}
 let book=list.find(v=>v.id===Number(params.get('id')))||list[0];
-let n=Math.max(0,Math.min(book?pages(book).length-1:11,Number.parseInt(params.get('page'))||0)),reading=false;
+let n=Math.max(0,Math.min(book?pages(book).length-1:11,Number.parseInt(params.get('page'))||0)),reading=params.get('draft')==='1';
 const target=$('pageText');
 function page(p,j){
  const [file,q]=p.art.split(':');
@@ -17,9 +17,13 @@ function page(p,j){
 }
 function render(focus=true){
  if(!book){target.innerHTML='<h2>My manuscripts</h2><p>Return from the garden in the epilogue to start your first manuscript on this device.</p><a href="./">Go to the epilogue</a>';$('read').hidden=$('index').hidden=true;return}
- $('return').href='./'+(book.standalone?'?standalone=1':'');
+ const back=new URLSearchParams({talk:book.id,page:n});
+ if(book.standalone)back.set('standalone','1');
+ if(reading)back.set('draft','1');
+ $('return').href='./?'+back;
  const sheets=pages(book),p=sheets[n];
  const url=new URL(location.href);url.searchParams.set('id',book.id);url.searchParams.set('page',n);
+ if(reading)url.searchParams.set('draft','1');else url.searchParams.delete('draft');
  history.replaceState(null,'',url);
  $('editor').classList.toggle('reading',reading);
  $('read').textContent=reading?'Edit pages':'Read draft';
@@ -51,3 +55,15 @@ $('index').onclick=()=>{
 };
 $('read').onclick=()=>{reading=!reading;render()};
 render(false);
+// A long draft can be many screens deep. Remember where the reader stopped.
+$('return').addEventListener('click',()=>{
+ if(!reading)return;
+ const anchor=[...target.querySelectorAll('.folio')].findIndex(el=>el.getBoundingClientRect().bottom>60);
+ if(anchor>=0){
+  const back=new URL($('return').href);
+  back.searchParams.set('leaf',anchor);
+  $('return').href=back;
+ }
+});
+const leaf=params.get('leaf');
+if(reading&&leaf!==null)target.querySelectorAll('.folio')[Number(leaf)]?.scrollIntoView();

@@ -1,3 +1,44 @@
+// A visit is a view of the interview. Never rewind the saved story or refile a volume.
+let visitXIII=null;
+function interviewXIII(s,book=null,params=new URLSearchParams()){
+ const archived=book&&book.id!==s.run;
+ const source=archived?{...fresh(),facts:book.facts,alive:book.alive,archivedCredit:book.credit}:s;
+ const page=Math.max(0,Math.min(12,parseInt(params.get('page'),10)||0));
+ let bookURL='';
+ if(book){
+  const q=new URLSearchParams({id:book.id,page});
+  if(params.get('draft')==='1'){
+   q.set('draft','1');
+   if(params.has('leaf'))q.set('leaf',Math.max(0,Math.min(12,parseInt(params.get('leaf'),10)||0)));
+  }
+  bookURL='/epilogue/casebook.html?'+q;
+ }
+ return {...source,returnVisit:true,at:1,asides:0,aside:null,bookURL,
+  resumeLabel:s.at===8?'Back to the ending':'Continue the epilogue',clues:source.clues.slice()};
+}
+function enterXIII(s){
+ const params=new URLSearchParams(location.search);
+ if(!params.has('talk'))return;
+ const volume=(saved(shelfKey)||[]).find(b=>b.id===Number(params.get('talk')));
+ if(volume)visitXIII=interviewXIII(s,volume,params);
+}
+function speakXIII(s){
+ cancelReply();
+ if($('modal').open)hide();
+ visitXIII=interviewXIII(s);
+ $('action').value='';
+ render(true);
+ $('action').focus({preventScroll:true});
+}
+function leaveXIII(){
+ cancelReply();
+ visitXIII=null;
+ const url=new URL(location.href);
+ for(const name of ['talk','page','draft','leaf'])url.searchParams.delete(name);
+ history.replaceState(null,'',url);
+ $('action').value='';
+ render(true);
+}
 const downstairs=[
  ['Drawing',12,'Drawing room',()=> 'We forgot a visitor when we counted the coffee cups.','piano','Look on the piano'],
  ['Hall',37,'The hall',()=> 'Cynthia’s cup was in the brass vase.','hall','Examine the table'],
@@ -19,6 +60,11 @@ function reviewXIII(s){
  $('back').onclick=hide;
 }
 function chooseXIII(s,i){
+ if(s.returnVisit){
+  if(i===0)return reviewXIII(s);
+  if(i===1&&s.bookURL){save();return location.assign(s.bookURL)}
+  return leaveXIII();
+ }
  if(s.at===8)return i===0?openBook(s):i===1?journal():restart();
  if(s.at===6&&i===0)return openBook(s);
  if(s.at===1&&i===2)return reviewXIII(s);
@@ -28,6 +74,7 @@ function chooseXIII(s,i){
 function interceptXIII(s,input){
  if(typeof input!=='string')return false;
  if(s.at>0&&/^(?:read|open|check|look at|review|see|show).*?(?:deductions?|sheet|corrections)/i.test(input)){reviewXIII(s);return true}
+ if(s.returnVisit&&s.bookURL&&/^(?:open|return to|back to|edit|read).*?(?:manuscript|casebook|draft)/i.test(input)){location.assign(s.bookURL);return true}
  if(s.at>=6&&/^(?:read|open|edit|review|look at).*?(?:casebook|manuscript|draft)/i.test(input)){openBook(s);return true}
  return false;
 }
@@ -43,9 +90,18 @@ function openBook(s){
 }
 function questionXIII(s,action){return {chapter:'epilogue',scene:s.at,action,alive:s.alive}}
 function afterXIII(s){
+ $('consult').hidden=s.returnVisit||s.at<3;
+ $('ask').textContent='Back to Poirot';
+ $('consult').onclick=()=>speakXIII(s);
+ $('leaf').classList.toggle('visiting',!!s.returnVisit);
+ if(s.returnVisit){
+  $('place').textContent='In conversation with Poirot';
+  $('progress').textContent='';
+  $('progress').hidden=true;
+ }else $('progress').hidden=false;
  const typing=$('action'),place=garden(s)?'Speak to Cynthia or Lawrence…':s.at===7?'Try your own action…':'Ask Poirot anything…';
  typing.placeholder=place;typing.setAttribute('aria-label',place);$('type').querySelector('button').textContent=garden(s)||s.at===7?'Act':'Ask';
- if(s.at>=6){
+ if(s.at>=6&&!s.returnVisit){
   try{fileVolume(localStorage,s)}catch{stored=false}
  }
  if(!stored)$('progress').append(' · Changes cannot be saved in this browser');

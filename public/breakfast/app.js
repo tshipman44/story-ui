@@ -161,8 +161,9 @@ setInterval(()=>{let t=nudge(state);clock();if(nudge(state)!==t)promptLead()},50
 for(let j=0;j<23;j++){
  const z=document.createElement('b');z.className='dust';z.style.cssText='left:'+Math.random()*96+'%;width:'+(2+Math.random()*2)+'px;aspect-ratio:1;animation-duration:'+(7+Math.random()*12)+'s;animation-delay:-'+Math.random()*12+'s;bottom:'+Math.random()*53+'%';$('dust').appendChild(z);
 }
+function currentView(){return (epilogue&&visitXIII)||state}
 function promptLead(){
- const s=state,lv=nudge(s),cue=$('cue');cue.hidden=!lv;cue.dataset.level=lv;
+ const s=currentView(),lv=nudge(s),cue=$('cue');cue.hidden=!lv;cue.dataset.level=lv;
  if(lv)cue.textContent=epilogue?promptXIII(s):twelfth?promptXII(s,lv):eleventh?promptXI(s,lv):tenth?promptX(s,lv):ninth?promptIX(s,lv):eighth?promptVIII(s,lv):seventh?promptVII(s,lv):(sixth&&s.reply?departures[s.at].cues:pulls[s.at])[lv-1];
  [...$('moves').children].forEach((b,i)=>{
    // Never mark either consequential decision as the preferred one.
@@ -185,7 +186,7 @@ function localScene(s){
  return epilogue?garden(s):twelfth?privateXII(s):eleventh&&(s.at===2||s.at===7||s.removed||witness(s));
 }
 function render(scroll=false){
- const s=state,done=s.at===8;
+ const s=currentView(),done=s.at===8;
  const [name,place,hour,img,which]=rooms[s.at];
  const picture=s.expelled?'arrival/01':staged?stagePicture(s):cup?img:arrival?'arrival/'+img:'breakfast/'+(done&&!s.alive?7:img);
  if(cup)rooms[0][4]=s.alive?[0,3]:[0];
@@ -283,13 +284,14 @@ function takeTurn(s,input){
  return false;
 }
 function play(input){
- if(epilogue&&interceptXIII(state,input))return;
+ const view=currentView();
+ if(epilogue&&interceptXIII(view,input))return;
  if(twelfth&&interceptXII(state,input))return;
  cancelReply();
  clock();
- const request=takeTurn(state,input)&&!localScene(state)&&!(seventh&&state.at===7)&&available&&$('improvise').checked&&input.length>=2;
+ const request=takeTurn(view,input)&&!localScene(view)&&!(seventh&&state.at===7)&&available&&$('improvise').checked&&input.length>=2;
  $('action').value='';save();render(true);
- if(request&&state.aside)improvise(state);
+ if(request&&view.aside)improvise(view);
 }
 async function improvise(s){
  const entry=s.history[s.history.length-1], aside=s.aside;
@@ -304,7 +306,7 @@ async function improvise(s){
    body:JSON.stringify(epilogue?questionXIII(s,aside.action):{chapter:twelfth?'last-link':eleventh?'cards':tenth?'dorcas':ninth?'extra-cup':eighth?'earshot':seventh?'minutes':sixth?'identification':fifth?'discretion':fourth?'grey':arrival?'arrival':cup?'cup':'breakfast',scene:ninth?voiceIX(s):eighth?voiceVIII(s):seventh?voiceVII(s):s.at,action:aside.action}),signal:controller.signal});
   if(response.status!==200)return;
   const data=await response.json();
-  if(pending!==controller||s!==state||s.aside!==aside||controller.signal.aborted)return;
+  if(pending!==controller||s!==currentView()||s.aside!==aside||controller.signal.aborted)return;
   if(typeof data.text==='string'&&data.text.trim()&&data.text.length<=(epilogue?640:300)){
    aside.text=entry.text=data.text;entry.improvised=true;save();
   }
@@ -326,7 +328,7 @@ $('improvise').onchange=()=>{
  if(pending){cancelReply();render()}
 };
 fetch('/api/aside',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(data=>{
- available=data?.enabled===true;$('improv').hidden=!available||state.at>=8||localScene(state);
+ available=data?.enabled===true;$('improv').hidden=!available||currentView().at>=8||localScene(currentView());
 }).catch(()=>{});
 $('type').onsubmit=e=>{e.preventDefault();const a=$('action').value.trim();if(a)play(a);else $('action').focus()};
 function pop(title,body){
@@ -344,7 +346,9 @@ function journal(){
   if(state.at<8)records.push({at:state.at,text:reading(state),main:true,action:''});
   else records.push({at:8,text:ending(state),main:true,action:''});
   const lines=records.map(o=>'<section class="entry">'+(o.main||o.dialogue?paras(o.text)+(o.action?'<p><i>'+html(o.action)+'</i></p>':''):'<p><i>'+html(o.action)+'</i></p>'+paras(o.text))+'</section>').join('');
-  pop('Our conversation',lines+'<button class="plain" id="back">Close</button>');$('back').onclick=hide;return;
+  pop('Our conversation',(state.at>=3&&!visitXIII?'<button class="primary" id="again13">Back to Poirot</button>':'')+lines+'<button class="plain" id="back">Close</button>');$('back').onclick=hide;
+  if($('again13'))$('again13').onclick=()=>speakXIII(state);
+  return;
  }
  if(state.at<8&&!state.reply&&!((seventh||eighth||ninth||tenth||eleventh||twelfth||epilogue)&&state.waiting))records.push({at:state.at,text:reading(state),main:true,action:''});
  else if(state.at===8)records.push({at:8,text:state.expelled?sentAway:ending(state),main:true,action:''});
@@ -373,7 +377,7 @@ $('notes').onclick=()=>{
 };
 function restart(){
  pop('Begin again?','<div class="prose"><p>This will replace '+(arrival?'all thirteen chapters of this playthrough and their notebooks':breakfast?'Chapters II to XIII of this playthrough and their notebooks':epilogue?'the epilogue and its notebook. Filed manuscripts are kept separately':'this chapter and all that follow it in this playthrough')+' on this device.</p></div><button id="back" class="primary">Keep my account</button><button id="reset" class="plain">Start over</button>');
- $('back').onclick=hide;$('reset').onclick=()=>{cancelReply();state=fileState(fresh());$('action').value='';hide();save();render(true)};
+ $('back').onclick=hide;$('reset').onclick=()=>{cancelReply();if(epilogue&&visitXIII)leaveXIII();state=fileState(fresh());$('action').value='';hide();save();render(true)};
 }
 $('menuBtn').onclick=()=>{
  const premise=epilogue?'John is home. Poirot is correcting your manuscript. You may ask him anything.':twelfth?'You are Captain Hastings. John is on trial. Poirot has been missing since last night.':eleventh?'You are Captain Hastings. Two months have passed since John’s arrest. Mary has engaged Sir Ernest Heavywether for the defence.':tenth?'You are Captain Hastings. Dr Bauerstein has been arrested. You are about to learn what for.':ninth?'You are Captain Hastings. Dr Bauerstein paid an unexpected visit to Styles last night. Poirot has a message for Lawrence.':eighth?'You are Captain Hastings. You have just failed to hear a table fall. Someone at Styles has better ears.':seventh?premiseVII(state):sixth?'You are Captain Hastings. Two honest people have seen Alfred Inglethorp in different places at the same time.':fifth?'You are Captain Hastings. Alfred Inglethorp has just come home. Poirot is listening.':fourth?'You are Captain Hastings. An old friend has just asked to see the soles of your shoes.':cup?'You are Captain Hastings. Two sounds, a moment apart. What happened in Emily’s room before dawn?':arrival?'You are Captain Hastings, on leave from the Front. You’ve known the house since boyhood. How well do you know the people who live in it?':'You are Captain Hastings, a guest at Styles Court. Dorcas has counted seven letters. You have six.';
@@ -395,5 +399,6 @@ $('menuBtn').onclick=()=>{
  pop(chapter,'<div class="cap">Chapter '+number+' · About '+(twelfth?'seven':'five')+' minutes</div><div class="prose"><p>'+premise+'</p><p>'+help+(epilogue?'':' Choose a line, or type an action of your own. A third unsupported accusation across the whole investigation ends your visit. Private suspicions are safe.')+'</p></div><p class="small">An original variation on Agatha Christie’s <i>The Mysterious Affair at Styles</i>. The chapter uses written responses and recognises a range of typed actions. '+(available?'With improvisation on, unfamiliar typed actions and a short description of the scene go to Google Gemini. Untick the box to play locally. Keep personal details out of your commands. ':'')+(stored?'Your notebook is saved in this browser.':'This browser is blocking local saves.')+'</p><button class="primary" id="back">Return to Styles</button><button class="plain" id="journal">Read my account</button><button class="plain" id="restart">Begin again</button>'+books+navigation);
  $('back').onclick=hide;$('journal').onclick=journal;$('restart').onclick=restart
 };
+if(epilogue)enterXIII(state);
 render();
 

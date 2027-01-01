@@ -84,3 +84,35 @@ test('Attempted murder carries prison stakes and the reader can press the point 
  assert.match(options(s)[0],/prison/);act(s,'What if they’d sent John to prison?');
  assert.match(reading(s),/Years in prison/);assert.doesNotMatch(reading(s),/hang/);assert.equal(s.at,2);
 });
+const {interviewXIII,enterXIII}=vm.runInNewContext(code+'\n'+read('epilogue/stage.js')+';({interviewXIII,enterXIII})',{URLSearchParams});
+test('Back to Poirot allows more questions without rolling back either ending or losing the page',()=>{
+ for(const hidden of [false,true]){
+  const storage=store(),s=Object.assign(reach(fresh(),7),{run:184});
+  act(s,hidden?'Repeat Emily’s mistake':0);
+  const last=ending(s),t=s.trail.slice();
+  fileVolume(storage,s);
+  const b=editVolume(storage,s.run,8);
+  const visit=interviewXIII(s,b,new URLSearchParams('page=8&draft=1&leaf=10'));
+  assert.match(reading(visit),/Only one/);
+  assert.match(visit.bookURL,/id=184&page=8&draft=1&leaf=10/);
+  assert.match(options(visit).at(-1),/ending/);
+  act(visit,'Could you have cleared John before the trial?');
+  assert.match(visit.aside.text,/kept John/);
+  act(visit,'What about the coffee?');
+  assert.match(visit.aside.text,/brass vase/);
+  assert.equal(s.history.at(-1).text,visit.aside.text);
+  assert.equal(s.aside,null);assert.deepEqual(s.trail,t);assert.equal(s.at,8);assert.equal(ending(s),last);
+  assert.equal(volumes(storage).length,1);assert.equal(pages(volumes(storage)[0])[8].cut,true);
+ }
+});
+test('The garden and the writing desk are resumable and archived copies never borrow current notes',()=>{
+ for(const at of [3,4,5,6,7]){
+  const s=Object.assign(reach(fresh(),at),{run:12,sheet:{text:'Private notes'}});
+  const before=reading(s),visit=interviewXIII(s);
+  act(visit,'Why did you keep me in the dark?');
+  assert.match(visit.aside.text,/eyebrows/);assert.equal(reading(s),before);assert.equal(s.at,at);
+  const count=s.history.length,archived=interviewXIII(s,{id:11,alive:true,facts:{},credit:'Well done.'});
+  assert.equal(archived.sheet,null);assert.equal(archived.alive,true);assert.equal(credits(archived)[0],'Well done.');
+  act(archived,'Why the trial?');assert.equal(s.history.length,count);
+ }
+});
