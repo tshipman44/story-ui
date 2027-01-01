@@ -65,3 +65,9 @@ Continue from a completed Chapter VIII or open `/extra-cup/`. The standalone ope
 The two-floor house adds new observations to the notebook without leaving the interview. The chapter keeps earlier confidences, the proposal and Cynthia’s commission, as well as discoveries about the coffee service. Inspect the cups or type an action. The optional call to Poirot appears after the last line. The next chapter can distinguish Lawrence’s confession, early recovery of the cup, the sugar observation and whether Alfred was released from the saved state.
 
 Run `node --test tests/*.test.js` for all nine chapters.
+
+## Chapter X · Ring for Dorcas
+
+Continue from a completed Chapter IX or open `/dorcas/`. The cottage, morning room, bell board, croquet lawn, French windows, photographs and doorstep use the shared reader and two-floor house. The bell switch remembers the local sound preference. No sound plays on load, replay or restoration. A visual response and text accompany each strike.
+
+A private deduction about Monday requires typed investigation. Mary leaves her feelings implicit. Japp checks the milk round if Alfred was still in custody. John’s arrest follows on every completed route, with the charge following Emily’s timeline. The save records the late release, the request to check the parcel, Lawrence’s confidence and whether Hastings disclosed it. Run `node --test tests/*.test.js` for all ten chapters.

@@ -1,0 +1,22 @@
+#scene[data-act=skip] #stage{aspect-ratio:1;width:min(67cqh,94cqw);background-size:300% 200%}
+#scene[data-act=skip] #actor{inset:0;width:100%}
+#scene[data-act=board] #stage{background-size:100% 100%}
+#objects .pull{width:28%;height:76%;top:53%;aspect-ratio:auto;border-radius:5%}
+#objects .pull b,#mute{font:600 clamp(.78rem,3.85cqh,1.2rem) Lora,serif;border:1px solid #704623;background:linear-gradient(120deg,#e8c589,#fff3cf,#edcf92);color:#38200e;box-shadow:0 1px 3px #240d01,0 0 0 1px #ffd474;border-radius:3px}
+#objects .pull b{position:absolute;top:80%;padding:3% 1%;width:90%}
+#objects .pull:hover b,#objects .ring b{background:#16453e;color:#fff4d4}
+#objects .pull i{position:absolute;top:28%;width:100%;height:48%;transform-origin:50% 5%;background:url(board.webp) 9.03% 56.94%/357.14% 274.12%}
+#objects .pull:nth-child(2) i{background-position-x:50%}
+#objects .pull:nth-child(3) i{background-position-x:90.97%}
+#objects .pull:not(.ring) i{visibility:hidden}
+.ring i{animation:swingBell .72s steps(13) both}
+@keyframes swingBell{0%,100%{rotate:0deg;visibility:hidden}10%{rotate:6deg;visibility:visible}30%{rotate:-6deg}50%{rotate:4deg} 70%{rotate:-2deg}90%{rotate:1deg}}
+#mute{position:absolute;top:3%;right:2%;padding:5px 9px;background:#291509d9;color:#ffe7b2;z-index:1;font-size:clamp(.7rem,3.55cqh,.96rem)}
+#mute:after{content:"";position:absolute;inset:-9px}
+#objects [data-inspect=join]{width:13%;height:20%}
+#objects [data-inspect=join] span{bottom:15%;right:-5%}
+#objects [data-inspect=fleet] span{bottom:21%}
+#objects :is([data-inspect=thumb],[data-inspect=finger],[data-inspect=bottle]){width:25%;height:46%}
+#objects [data-inspect=box] span{bottom:0}
+@media(prefers-reduced-motion:reduce){.ring i{display:none}}
+

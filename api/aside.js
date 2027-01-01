@@ -73,6 +73,16 @@ const earshotScenes=[
  ['Cynthia Murdoch','At her bedroom door. The quick-witted dispensary nurse is putting on a brave face. She has no romantic interest in me.'],
  ['Hercule Poirot','In private in the gallery, my Belgian friend is awaiting my report. Do not draw conclusions.']
 ];
+const dorcasScenes=[
+ ['Hercule Poirot','In the cottage, my Belgian friend waits for me to finish.'],
+ ['Evelyn Howard','In the morning room, my brisk, good-humoured friend has just finished dusting.'],
+ ['Dorcas','In the servants’ hall the elderly parlourmaid is a model of discretion.'],
+ ['Hercule Poirot','My Belgian friend is in high spirits on the lawn.'],
+ ['Mrs Mary Cavendish','At the window, a reserved woman with a dry wit. She reveals no feelings.'],
+ ['Mrs Mary Cavendish','At the window, she quietly deflects all personal questions.'],
+ ['Hercule Poirot','In the cottage, my Belgian friend regards me gravely.'],
+ ['Dorcas','On the doorstep, the elderly parlourmaid is upset and in a hurry.']
+];
 const extraScenes=[
  ['Hercule Poirot','Aboard a touring car. My very precise Belgian friend is fighting the wind.'],
  ['Inspector Japp','At his desk in the police station. A shrewd, busy man with magnificent whiskers.'],
@@ -143,8 +153,8 @@ export default async function handler(req, res) {
   if (Number(req.headers['content-length']) > 2048) return res.status(413).end();
   try {
     const { chapter='breakfast', scene, action } = req.body || {};
-    if(!['arrival','breakfast','cup','grey','discretion','identification','minutes','earshot','extra-cup'].includes(chapter))return res.status(400).end();
-    const table=chapter==='extra-cup'?extraScenes:chapter==='earshot'?earshotScenes:chapter==='minutes'?minutesScenes:chapter==='identification'?identificationScenes:chapter==='discretion'?interviewScenes:chapter==='grey'?greyScenes:chapter==='arrival'?arrivalScenes:chapter==='cup'?cupScenes:scenes;
+    if(!['arrival','breakfast','cup','grey','discretion','identification','minutes','earshot','extra-cup','dorcas'].includes(chapter))return res.status(400).end();
+    const table=chapter==='dorcas'?dorcasScenes:chapter==='extra-cup'?extraScenes:chapter==='earshot'?earshotScenes:chapter==='minutes'?minutesScenes:chapter==='identification'?identificationScenes:chapter==='discretion'?interviewScenes:chapter==='grey'?greyScenes:chapter==='arrival'?arrivalScenes:chapter==='cup'?cupScenes:scenes;
     if (!Number.isInteger(scene) || !table[scene] || typeof action !== 'string' ||
         action.length > 240 || action.trim().length < 2) return res.status(400).end();
     if (!admit(req)) return res.status(429).end();
@@ -153,7 +163,7 @@ export default async function handler(req, res) {
       method: 'POST', signal: AbortSignal.timeout(4200), redirect: 'error',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: instruction+(chapter==='grey'?greyVoice:['discretion','identification','minutes','earshot','extra-cup'].includes(chapter)?interviewVoice:'') }] },
+        systemInstruction: { parts: [{ text: instruction+(chapter==='grey'?greyVoice:['discretion','identification','minutes','earshot','extra-cup','dorcas'].includes(chapter)?interviewVoice:'') }] },
         contents: [{ role: 'user', parts: [{ text: JSON.stringify({ scene: table[scene][1], witness: table[scene][0], attempt: action.trim() }) }] }],
         generationConfig: { maxOutputTokens: 160, candidateCount: 1 }
       })
@@ -164,10 +174,11 @@ export default async function handler(req, res) {
     }
     const candidate = (await response.json()).candidates?.[0];
     const line = candidate?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('').trim().replace(/\s+/g, ' ');
+    if (chapter==='dorcas' && /\b(?:bells?|ring\w*|wires?|repair\w*|monday|tuesday|night|earlier|plan\w*|prints?|finger\w*|bottle|date|coat|parcel|label|wardrobe|husband|heart|passion|leav\w*|left|letters?|reports?|photograph\w*|strychnine|espionage|german\w*|agent|espion\w*|drug\w*)\b/i.test(line))return res.status(204).end();
     if (chapter==='extra-cup' && /\b(?:coffees?|cotton|stitch\w*|cuffs?|jars?|sample\w*|reports?|tea|letter\w*|missing|china|count\w*|sugar\w*|found|vase\w*|five|seven|extra|brass|drink\w*|cocoa|spy|espionage|lodger\w*|lover\w*|analysis|test\w*|narcotic\w*|drug\w*|strychnine|sweet\w*|slee\w*)\b/i.test(line))return res.status(204).end();
-    if ((chapter==='earshot'||chapter==='extra-cup') && /\b(?:hear\w*|heard|sound\w*|nois\w*|room\w*|visit\w*|crash\w*|cup\w*|saucer\w*|bolts?|fibr\w*|green|alarm\w*|slept|sleep\w*|woke|wake\w*|marr\w*|proposal|affection\w*|sweetheart\w*|protect\w*|doctor\w*|spy|mud\w*|coffee|truth|liar\w*|lying|promis\w*)\b/i.test(line))return res.status(204).end();
-    if ((chapter==='minutes'||chapter==='earshot'||chapter==='extra-cup') && /\b(?:detain\w*|case|station|verdict|farm|table|baize|doors?|whiskers?|confiden\w*|innocen\w*|heard|release\w*|custody|free|guilty|confess\w*|complice|disclos\w*|lied|whisper\w*)\b/i.test(line))return res.status(204).end();
-    if ((chapter==='identification'||chapter==='minutes'||chapter==='earshot'||chapter==='extra-cup') && /\b(?:alibi|acquit\w*|police|trial|arrest\w*|witness\w*|voice|identity|disguis\w*|six|love\w*|affair|guilt\w*|innocen\w*|register|confess\w*|cart|admit\w*|accus\w*|jeopardy|impersonat\w*|secret\w*|signature|shopper|testimony|Thursday|recognis\w*|recogniz\w*)\b/i.test(line))return res.status(204).end();
+    if ((chapter==='earshot'||chapter==='extra-cup'||chapter==='dorcas') && /\b(?:hear\w*|heard|sound\w*|nois\w*|room\w*|visit\w*|crash\w*|cup\w*|saucer\w*|bolts?|fibr\w*|green|alarm\w*|slept|sleep\w*|woke|wake\w*|marr\w*|proposal|affection\w*|sweetheart\w*|protect\w*|doctor\w*|spy|mud\w*|coffee|truth|liar\w*|lying|promis\w*)\b/i.test(line))return res.status(204).end();
+    if ((chapter==='minutes'||chapter==='earshot'||chapter==='extra-cup'||chapter==='dorcas') && /\b(?:detain\w*|case|station|verdict|farm|table|baize|doors?|whiskers?|confiden\w*|innocen\w*|heard|release\w*|custody|free|guilty|confess\w*|complice|disclos\w*|lied|whisper\w*)\b/i.test(line))return res.status(204).end();
+    if ((chapter==='identification'||chapter==='minutes'||chapter==='earshot'||chapter==='extra-cup'||chapter==='dorcas') && /\b(?:alibi|acquit\w*|police|trial|arrest\w*|witness\w*|voice|identity|disguis\w*|six|love\w*|affair|guilt\w*|innocen\w*|register|confess\w*|cart|admit\w*|accus\w*|jeopardy|impersonat\w*|secret\w*|signature|shopper|testimony|Thursday|recognis\w*|recogniz\w*)\b/i.test(line))return res.status(204).end();
     if (chapter==='discretion' && /\b(?:admit\w*|beard|whiskers?|farm|gate|clock|six|secret|guilty|alibi|cart|girls?|witness\w*|debts?|affair|signature|arrest\w*|accus\w*|confess\w*|train|liar|police|disclos\w*|chemist|innocent|dead|alive)\b/i.test(line))return res.status(204).end();
     if ((chapter==='cup'||chapter==='grey') && /\b(boot\w*|shoe\w*|heel\w*|confess\w*|admit\w*|cup\w*|grind\w*|china|crush\w*|smash\w*|glass|protect\w*|broke\w*|stain\w*)\b/i.test(line))return res.status(204).end();
     if (candidate?.finishReason !== 'STOP' || !line || line.length > 300 || line.split(/\s+/).length > 48 || !fitsScene(line,scene,table) ||
