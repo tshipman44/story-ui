@@ -51,42 +51,69 @@ function fresh(){
  return {version:1,at:0,history:[],trail:[],clues:[],counts:{},ms:0,asides:0,total:0,aside:null,callback:'',trust:0,short:false};
 }
 function note(s,key){if(!s.clues.includes(key))s.clues.push(key)}
+// Each reply follows a decision. Its destination opens only after the reader leaves.
+const departures=[
+ 'Drive on to Styles with John.',
+ 'Go round to the lawn for tea.',
+ 'Turn towards the French windows.',
+ 'Look up as someone crosses the lawn.',
+ 'Go upstairs to unpack.',
+ 'Join Mary for a walk the next afternoon.',
+ 'See Evie off and walk down to the village.',
+ 'Walk back to Styles with John.'
+];
+function parting(s){
+ const t=s.trail;
+ switch(s.at){
+ case 1:return (t[0]?'“Thanks, old man. She calls him Alfred. I find I can generally manage without calling him anything.”':'“Twenty years younger. Black beard down to here. And now he’s my stepfather.” John put the motor into gear with a most unnecessary crash.');
+ case 2:return (t[1]?'“Cousin of mine, worse luck. Second cousin. Wouldn’t have had him here to clean the knives.”':'“Good,” said Evie, surveying the two weeds I had extracted. “Those were sweet peas.”');
+ case 3:return (t[2]?'“A woman with a front door of her own,” said Mary. “A very little front door.”':'“You want to be a detective?” Mary leaned forward. “Then do tell me what you make of this.”');
+ case 4:return (t[3]?'Mary lowered her voice. “Poison. Dr Bauerstein tells me how very easily one can overlook it.” Evie insisted she would know the guilty person by instinct.':'“The family would know,” Evie declared. “Might never prove it. Would know.”\n“Even with poison?” Mary asked. “Dr Bauerstein tells me the cleverest doctors can miss it.”');
+ case 5:return (t[4]?'“How kind,” said Emily. “You can do the envelopes. Cynthia knows how I like the letters done.”':'Cynthia had just kicked off both shoes when Emily called for help with her letters. She was up before the last syllable of her name.');
+ case 6:return (t[5]?'Lawrence stood looking at the empty stretch of grass long after there was anything to see.':'“Still doctoring?” I called. “Verses,” he replied, as though confessing to a particularly nasty complaint.');
+ case 7:return (t[6]?'“Mind you do. They’re all after her money. Every one of them. Watch her husband most of all.”':'“Seen them together? No.” Evie caught my wrist. “But watch him. Look after my poor Emily. They want money. Every one of them.”');
+ case 8:return lastExchange(s);
+ default:return '';
+ }
+}
 function reading(s){
- const t=s.trail,b=s.short;
+ if(s.reply)return s.reply.text;
+ // Older saves arrived with the preceding answer still to be read.
+ return [s.entered===s.at?'':parting(s),sceneText(s)].filter(Boolean).join('\n').trim();
+}
+function sceneText(s){
+ const b=s.short;
  switch(s.at){
  case 0:return 'John Cavendish met my train at Styles St Mary with a curious request.\n“For heaven’s sake, Hastings, don’t congratulate her.”\nI was home from the Front on sick leave. As a boy I had spent my holidays at Styles Court.\nSince my last visit John’s stepmother, now nearly seventy, had married her secretary.';
- case 1:return (t[0]?'“Thanks, old man. She calls him Alfred. I find I can generally manage without calling him anything.”':'“Twenty years younger. Black beard down to here. And now he’s my stepfather.” John took a corner rather fast.')+
- (b?'\nAt Styles we found Evelyn Howard, his stepmother’s companion, at work in the beds.':'\nAt the door of Styles Court a sunburnt woman in tweeds gave my hand a quite unnecessary squeeze.\n“Evelyn Howard,” said John. “Mother’s right hand.”')+
+ case 1:return (b?'\nAt Styles we found Evelyn Howard, his stepmother’s companion, at work in the beds.':'\nAmong the roses a sunburnt woman in tweeds gave my hand a quite unnecessary squeeze.\n“Evelyn Howard,” said John. “Mother’s right hand.”')+
  '\n“Which arm was it, Captain?” Evie held out a trowel.';
- case 2:return (t[1]?'“Cousin of mine, worse luck. Second cousin. Wouldn’t have had him here to clean the knives.”':'“Good,” said Evie, surveying the two weeds I had extracted. “Those were sweet peas.”')+
- (b?'\nUnder the sycamore John introduced his wife, Mary.':'\nWe went round to tea under a great sycamore. John’s wife rose from a basket chair. I have sometimes wondered what account of the war I gave Mary Cavendish. I remember every word she said.')+
+ case 2:return (b?'\nUnder the sycamore John introduced his wife, Mary.':'\nWe went round to tea under a great sycamore. John’s wife rose from a basket chair. I have sometimes wondered what account of the war I gave Mary Cavendish. I remember every word she said.')+
  '\n“And if you could be anything you liked, Mr Hastings?”';
- case 3:return (t[2]?'“A woman with a front door of her own,” said Mary. “A very little front door.”':'“You want to be a detective?” Mary leaned forward. “Then do tell me what you make of this.”')+
- '\nEmily, my white-haired hostess, came through the French windows, directing a charity bazaar as she went. Behind her came an immense black beard.'+
+ case 3:return 'Emily, my white-haired hostess, came through the French windows, directing a charity bazaar as she went. Behind her came an immense black beard.'+
  (b?'\n“Alfred, darling.” He changed her cushion. Nobody spoke.':'\n“My husband, Alfred.”\nHe changed her cushion lest it be damp. Emily beamed. The rest of us might have been at a funeral.')+
  '\n“There,” said Evie, “is why I prefer a good murder story.”';
- case 4:return (t[3]?'“Poison,” said Mary. “Dr Bauerstein tells me how very easily one can overlook it.” Evie insisted she would know the guilty person by instinct.':'“The family would know,” Evie declared. “Might never prove it. Would know.”\n“Even with poison?” Mary asked. “Dr Bauerstein tells me the cleverest doctors can miss it.”')+
- (b?'\nCynthia Murdoch, Emily’s young protégée, arrived from the hospital. “I work in the dispensary. Pass the sandwiches.”':'\nEmily shivered. A young woman in uniform ran across the grass. This was Cynthia Murdoch, whom Emily had taken in when her mother died.\n“Nursing?” I ventured.\n“Dispensary. Do pass the sandwiches.”');
- case 5:return (t[4]?'“How kind,” said Emily. “You can do the envelopes. Cynthia knows how I like the letters done.”':'Cynthia had just kicked off both shoes when Emily called for help with her letters. She was up before the last syllable of her name.')+
- (b?'\nFrom my window I saw Cynthia on John’s arm. His younger brother Lawrence stood watching.':'\nFrom my bedroom window I presently saw John crossing the lawn, Cynthia on his arm. At a call from the house she ran in.\nBelow me stood a pale man I knew again with a start. Lawrence, John’s younger brother.');
- case 6:return (t[5]?'Lawrence stood looking at the empty stretch of grass long after there was anything to see.':'“Still doctoring?” I called. “Verses,” he replied, as though confessing to a particularly nasty complaint.')+
- '\nNext afternoon Mary and I came in from a walk to find Evie, suitcase in hand.'+
+ case 4:return (b?'\nCynthia Murdoch, Emily’s young protégée, arrived from the hospital. “I work in the dispensary. Pass the sandwiches.”':'\nEmily shivered. A young woman in uniform ran across the grass. This was Cynthia Murdoch, whom Emily had taken in when her mother died.\n“Nursing?” I ventured.\n“Dispensary. Do pass the sandwiches.”');
+ case 5:return (b?'\nFrom my window I saw Cynthia on John’s arm. His younger brother Lawrence stood watching.':'\nFrom my bedroom window I presently saw John crossing the lawn, Cynthia on his arm. At a call from the house she ran in.\nBelow me stood a pale man I knew again with a start. Lawrence, John’s younger brother.');
+ case 6:return 'On our return we found Evie in the smoking room, suitcase in hand.'+
  (b?'\n“Told Emily where Alfred spends his time. Mrs Raikes at the farm. Told her he’d murder her for her money. She’s turned me out.”':'\n“Told Emily to ask Alfred how often he goes to see young Mrs Raikes at the farm. Told her he’d as soon murder her for her money as look at her. So out I go!”')+
  '\nThe moment we were alone her face altered.';
- case 7:return (t[6]?'“Mind you do. They’re all after her money. Every one of them. Watch her husband most of all.”':'“Seen them together? No.” Evie caught my wrist. “But watch him. Look after my poor Emily. They want money. Every one of them.”')+
- (b?'\nAs Evie drove off, Mary greeted Dr Bauerstein. On our walk John and I met Mrs Raikes at the gate.':'\nAs the motor took her away, Mary crossed the lawn to meet a bearded stranger. Dr Bauerstein, John told me shortly. A specialist in poisons.\nWe walked down to the village. At the gate a pretty woman smiled at John.')+
+ case 7:return (b?'\nOn the lawn Mary greeted Dr Bauerstein. On our walk John and I met Mrs Raikes at the gate.':'\nAs the motor took Evie away, Mary crossed the lawn to meet a bearded stranger. Dr Bauerstein, John told me shortly. A specialist in poisons.\nWe walked down to the village. At the gate a pretty woman smiled at John.')+
  '\n“Mrs Raikes,” he said. His colour had risen.';
  default:return '';
  }
 }
-function ending(s){
+function lastExchange(s){
  const last=s.trail[7], open=s.clues.includes('money');
  const answer=s.clues.includes('loan')?'“You see now why I couldn’t ask you,” said John. “A man can borrow from a friend. He can’t very well invite him down for the purpose.”':
  open?(last?'“Lucky! I ought to have had the place when my father died.” The words came tumbling out. “Hastings, I’m at my wits’ end for money.”':'“I go to the farm myself,” he said. “You may as well know the rest. I’m in a devil of a hole for money.”'):
- last?'“When Mother dies,” he said. “I wish to God people wouldn’t congratulate me on it.”':'“I believe the woman’s husband calls on her occasionally,” said John. We walked a quarter of a mile in silence.';
+ last?'“When Mother dies,” he said. “I wish to God people wouldn’t congratulate me on it.”':'“I believe the woman’s husband calls on her occasionally,” said John. He was having a surprising amount of trouble with the latch.';
+ return answer;
+}
+function ending(s){
+ const open=s.clues.includes('money');
  const close=s.clues.includes('loan')?'All the way back I wondered how much he had meant to ask for. It was some time before I wondered what he would do if he failed to get it.':
  open?'Evie had asked me to watch Emily’s husband. It occurred to me that I had been walking arm in arm with one of the others.':'I had been at Styles for scarcely a day. Already I missed the one person in the house who had been rude to me.';
- return [answer,s.callback,open?'I heard Evie again. “Every one of them.”':s.clues.includes('rumour')?'Evie had never seen Alfred with Mrs Raikes. I had seen Mrs Raikes smile at John. I carefully entered neither fact in my letter home.':'There was a light in Emily’s window. I looked for the solid figure of Miss Howard in the doorway.',close].filter(Boolean).join('\n');
+ return [s.entered===8?null:lastExchange(s),s.callback,open?'I heard Evie again. “Every one of them.”':s.clues.includes('rumour')?'Evie had never seen Alfred with Mrs Raikes. I had seen Mrs Raikes smile at John. I carefully entered neither fact in my letter home.':'There was a light in Emily’s window. I looked for the solid figure of Miss Howard in the doorway.',close].filter(Boolean).join('\n');
 }
 function advance(s,i){
  let a=s.at;
@@ -234,7 +261,7 @@ function act(s,input){
  if(s.at>=8)return;
  const raw=typeof input==='string'?input.trim().slice(0,240):'';
  const data=raw?intent(s,raw):{choice:input},i=data.choice;
- if(i===0||i===1){
+ if(!s.reply&&(i===0||i===1)){
    s.history.push({at:s.at,main:true,text:reading(s),action:raw||options(s)[i]});
    advance(s,i);return;
  }

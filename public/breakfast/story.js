@@ -41,35 +41,59 @@ const rooms=[
 function options(s){
  return [
  ['Offer to deliver it myself.','Turn the envelope over.'],
- ['Ask Dorcas why she’s so anxious.','Ask Mary about the writing paper.'],
+ ['Ask Dorcas why she’s so anxious.','Ask whose writing paper it is.'],
  ['Hold the blotter up to the mirror.','Have Mary show me the green door.'],
  ['Speak to Emily in private.','Ask about the letters in front of Mary.'],
- ['Show Wilkins into the library.','Ask John where he has been.'],
+ ['Let Dr Wilkins in.','Ask John where he has been.'],
  ['Ask Mary who waited at the green door.','Borrow the doctor’s lens.'],
  ['Take Dorcas aside with the penny.','Lay my change on the table.'],
  ['The summons was forged.','The cancellation was forged.'],
  ['Read my account','Play again']
  ][s.at];
 }
+// Each reply follows a decision. Its destination opens only after the reader leaves.
+const departures=[
+ null,
+ 'Find Mary in the back hall.',
+ 'Join Mrs Inglethorp for tea.',
+ 'Go down to dinner.',
+ 'Take the doctor aside in the library.',
+ 'Turn to Dorcas as she brings my change.',
+ 'Join Mary in the drawing room.',
+ 'Take the back stairs up to bed.'
+];
+function parting(s){
+ const t=s.trail;
+ switch(s.at){
+ case 2:return (t[1]===0?'“She’s taken to ringing for me at night, sir. Twice I found her too weak to speak.” Dorcas held the note out to me. “You might ask Mrs Cavendish about the paper.”':'Dorcas pinched a corner of the sheet. “Mrs Cavendish’s paper, sir. I saw her go into the hall just now.”');
+ case 3:return (t[2]===0?'“Come to-night,” I read. An odd place for our hostess to write a private note.':'Mary lifted the latch for me. The door could only be opened from the inside. Somebody meant to be there.');
+ case 4:return (t[3]===0?'“They make too much of these little turns,” Emily confided. “A dose of my mixture and I’m quite myself.”':'“Do you generally read your hostess’s letters?” Emily rose rather suddenly. Mary caught her by the elbow.');
+ case 5:return (t[4]===0?'I opened the door. “No need to announce me,” said Wilkins. From the head of the stairs came a ringing voice. “I have never enjoyed better health!”':'“I’d been to meet the doctor, if you must know.” John admitted Wilkins. Emily, in excellent spirits, declined to be examined.');
+ case 6:return (t[5]===0?'I caught Mary at the library door. “Dorcas was waiting by the latch,” she admitted. “She’s slept outside Emily’s room for three nights. Don’t let her know I told you.”':'Under the doctor’s lens two figures emerged from the margin of the wax. A one, I thought, and a two.');
+ case 7:return (s.quiet?(s.trust>0?'“Imagine you’d been in service forty years,” Dorcas said softly. “Would you risk your place for a person who’d never thank you?”':'“My place is worth something to me, Captain.” Dorcas folded my fingers over the penny.'):'As Mary came in, the penny rolled towards her. Dorcas reached for it, stopped, and went on clearing the cups. “Rather hard on her,” murmured Mary.');
+ case 8:return lastExchange(s);
+ default:return '';
+ }
+}
 function reading(s){
+ if(s.reply)return s.reply.text;
+ // Older saves arrived with the preceding answer still to be read.
+ return [s.entered===s.at?'':parting(s),sceneText(s)].filter(Boolean).join('\n').trim();
+}
+function sceneText(s){
  const t=s.trail,brief=s.short;
  switch(s.at){
  case 0:return 'I had offered to be useful at Styles. It was an error I seldom repeated.\nDorcas, the parlourmaid, counted seven letters, slipped the last beneath her apron and gave me six.\n“All seven, Captain Hastings. And if Mrs Inglethorp asks, you saw me give them to you.”';
  case 1:return (s.kind?(s.trust>0?'“I’d sooner trust you than the post, sir.”':'“If you can manage a moment’s good behaviour, sir.”'):'“If you must pry, Captain, you may as well hear the worst.”')+
  '\nDorcas broke the seal. “Pray do not come this evening. Emily Inglethorp.”\n“But who asked Dr Wilkins to come?”\n“Why, Mrs Inglethorp, sir. An hour ago.”';
- case 2:return (t[1]===0?'“She’s taken to ringing for me at night, sir. Twice I found her too weak to speak.”':'“That is my paper,” said Mary Cavendish. “And my perfume. But I never wrote to Wilkins.”')+
- (brief?'\nThe note smelt of Mary’s violets. In the hall mirror I saw a blotter, covered with writing.':'\nThere was a distinct scent of violets about the note. It was the scent I had always associated with Mary, our hostess’s daughter-in-law.\nShe led me to the servants’ writing desk in the hall. In the looking-glass the blots on its pad arranged themselves into words.');
- case 3:return (t[2]===0?'“Come to-night,” I read. An odd place for our hostess to write a private note.':'The door could only be opened from the inside. Somebody meant to be there.')+
- (brief?'\nEmily was sealing a parcel at tea. The fox on her ring was short of an ear.':'\nAt tea Emily Inglethorp was sealing a parcel. The little fox on her ring lacked an ear. At her elbow stood a brown bottle, nearly empty. She tapped it for the maid to take away.')+
+ case 2:return (t[1]?'“That is my paper,” said Mary Cavendish. “And my perfume. But I never wrote to Wilkins.”':'I found Mary Cavendish in the hall and showed her the note.')+
+ (brief?'\nThe note smelt of Mary’s violets. In the hall mirror I saw a blotter, covered with writing.':'\nThere was a distinct scent of violets about the note. It was the scent I had always associated with Mary.\nShe led me to the servants’ writing desk in the hall. In the looking-glass the blots on its pad arranged themselves into words.');
+ case 3:return (brief?'\nEmily was sealing a parcel at tea. The fox on her ring was short of an ear.':'\nAt tea Emily Inglethorp was sealing a parcel. The little fox on her ring lacked an ear. At her elbow stood a brown bottle, nearly empty. She tapped it for the maid to take away.')+
  '\n“I wrote to Wilkins once, Captain. Just once.”'+(brief?' She handed Dorcas a nearly empty medicine bottle.':'');
- case 4:return (t[3]===0?'“They make too much of these little turns,” Emily confided. “A dose of my mixture and I’m quite myself.”':'“Do you generally read your hostess’s letters?” Emily rose rather suddenly. Mary caught her by the elbow.')+
- (brief?'\nAt eight John came in, scarlet on his cuff. Wilkins knocked at the green door.':'\nAfter dinner John Cavendish came in from the lane. A streak of scarlet ran across his cuff. Seeing me look at it, he tucked his hand behind him.\nThere came a very professional knock at the green door.');
- case 5:return (t[4]===0?'I let Wilkins in. Emily, in excellent spirits, declined to be examined. “I have never enjoyed better health,” she called down the stairs.':'“I’d been to meet the doctor, if you must know.” John admitted Wilkins, who found Emily upstairs, quite determined to have nothing to do with him.')+
- (brief?'\nIn the library he showed me his invitation. A circle in the wax had no fox.':'\nIn the library Wilkins handed me a scrap of paper. “Come to-night. The green door will be open. E. Inglethorp.”\nThe wax bore a circular impression. I turned it about in vain for a sight of the fox.');
- case 6:return (t[5]===0?'“Dorcas was waiting by the latch,” Mary admitted. “She’s slept outside Emily’s room for three nights. Don’t let her know I told you.”':'Under the doctor’s lens two figures emerged from the margin of the wax. A one, I thought, and a two.')+
- (brief?'\nDorcas brought my change for the stamps. A penny dated 1912 left a red mark on my palm.':'\nDorcas brought my change for the stamps. As I counted it a fleck of red came off on my glove. Another remained in the date of a penny. 1912.\nUpstairs a spoon knocked twice against a glass.');
- case 7:return (s.quiet?(s.trust>0?'“Imagine you’d been in service forty years,” Dorcas said softly. “Would you risk your place for a person who’d never thank you?”':'“My place is worth something to me, Captain.” Dorcas folded my fingers over the penny.'):'The penny rolled towards Mary. Dorcas reached for it, stopped, and went on clearing the cups. “Rather hard on her,” murmured Mary.')+
- (brief?'\nAt the foot of the stairs the night tray stood ready. Mary put the letters before me.':'\nOn the hall table stood the night tray, a folded napkin concealing all but the neck of a bottle. Mary drew me back into the drawing room. She laid the letters side by side.')+
+ case 4:return (brief?'\nAt eight John came in, scarlet on his cuff. Wilkins knocked at the green door.':'\nAfter dinner John Cavendish came in from the lane. A streak of scarlet ran across his cuff. Seeing me look at it, he tucked his hand behind him.\nThere came a very professional knock at the green door.');
+ case 5:return (brief?'\nIn the library Wilkins showed me his invitation. A circle in the wax had no fox.':'\nIn the library Wilkins handed me a scrap of paper. “Come to-night. The green door will be open. E. Inglethorp.”\nThe wax bore a circular impression. I turned it about in vain for a sight of the fox.');
+ case 6:return (brief?'\nDorcas brought my change for the stamps. A penny dated 1912 left a red mark on my palm.':'\nDorcas brought my change for the stamps. As I counted it a fleck of red came off on my glove. Another remained in the date of a penny. 1912.\nUpstairs a spoon knocked twice against a glass.');
+ case 7:return (brief?'\nAt the foot of the stairs the night tray stood ready. Mary put the letters before me.':'\nOn the hall table stood the night tray, a folded napkin concealing all but the neck of a bottle. Mary drew me back into the drawing room. She laid the letters side by side.')+
  '\n“Well, Captain? Which one is false?”';
  default:return '';
  }
@@ -78,6 +102,10 @@ function fresh(){
  return {version:4,at:0,trail:[],clues:[],history:[],trust:0,kind:false,quiet:false,alive:null,right:null,asides:0,total:0,counts:{},callback:'',aside:null,examined:false,ms:0,short:false,inquired:false,intercepted:false};
 }
 function note(s,k){if(!s.clues.includes(k))s.clues.push(k)}
+function prevented(s){
+ const decisions=s.history.filter(x=>x.main);
+ return s.inquired&&s.intercepted&&decisions.length===8&&decisions.every(x=>x.via==='words');
+}
 function change(s,i){
  const a=s.at;s.trail.push(i);
  if(a===0){s.kind=!i;s.trust+=i?-1:1;note(s,'post');note(s,'cancel')}
@@ -89,16 +117,18 @@ function change(s,i){
  if(a===6){s.quiet=!i;s.trust+=i?-1:1}
  if(a===7){
   s.right=!i;
-  const decisions=s.history.filter(x=>x.main);
-  s.alive=s.inquired&&s.intercepted&&decisions.length===8&&decisions.every(x=>x.via==='words');
+  s.alive=prevented(s);
   note(s,'admission');
   note(s,'bill');note(s,'gate');
  }
  s.at++;s.short=s.total>=3||s.ms>Math.min(215000,(s.at+1)*34000);s.asides=0;s.aside=null;s.examined=false;
 }
-function ending(s){
+function lastExchange(s){
  const lead=s.right?'“It was the summons. Dorcas, you signed your mistress’s name.”':'“The cancellation,” I said, rather splendidly.\n“Wrong one, sir,” said Dorcas.';
- const answer='“I sent for him. When she found out she wrote to put him off. I couldn’t let her do it.”';
+ const answer='Dorcas looked straight at me. “I sent for him. When she found out she wrote to put him off. I couldn’t let her do it.”';
+ return lead+'\n'+answer;
+}
+function ending(s){
  const tails=[];
  if(!s.counts.scent)tails.push('The grocer’s bill smelt of violets too. Mary kept a sachet in the paper drawer.');
  if(!s.counts.wrist)tails.push('John’s scarlet proved to be paint from the garden gate.');
@@ -108,7 +138,7 @@ function ending(s){
  'Wilkins got the bottle before it reached her. By breakfast he had sent it to the analyst and Emily had sent for a second egg.'+(s.quiet&&s.trust>0?' “Sit down, Dorcas,” she said. “You look done in.”':' “An impertinence,” she said. “A most fortunate impertinence.”'):
  before+'At dawn a cry brought us to Emily’s room. Wilkins could do nothing. At breakfast I turned my cup upside down. At the empty place opposite, somebody had done the same.';
  const last=s.alive?'I have always maintained that I prevented a murder at Styles. The chief opponent of this view is the lady whose life I saved.':'The inquiry called it murder. I could only think of the pains we had taken over the post.';
- return [lead,answer,alibi,result,s.callback||'',last].filter(Boolean).join('\n');
+ return [s.entered===8?null:lastExchange(s),alibi,result,s.callback||'',last].filter(Boolean).join('\n');
 }
 const pulls=[
  ['“The post goes at half past, sir.”','The envelope slips. I can just read “Dr Wilkins”.','What shall I do about the seventh letter?'],
@@ -286,7 +316,7 @@ function act(s,input){
  if(s.at>=8)return;
  const raw=typeof input==='string'?input.trim().slice(0,240):'';
  const data=raw?intent(s,raw):{choice:input},i=data.choice;
- if(i===0||i===1){
+ if(!s.reply&&(i===0||i===1)){
   const via=!raw?'button':data.shortcut?'shortcut':'words';
   s.history.push({at:s.at,action:raw||options(s)[i],text:reading(s),main:true,via});
   change(s,i);return;

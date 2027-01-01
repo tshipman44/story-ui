@@ -57,28 +57,52 @@ function options(s){
  default:return ['Read my account','Play this chapter again'];
  }
 }
+// Each reply follows a decision. Its destination opens only after the reader leaves.
+const departures=[
+ 'Go upstairs to Emily’s room.',
+ 'Kneel beside the overturned table.',
+ null,
+ 'Follow Lawrence out to the landing.',
+ 'Lead Lawrence to the west wing.',
+ null,
+ 'Go downstairs to give John my account.',
+ 'Call on Poirot at Leastways Cottage.'
+];
+function parting(s){
+ const t=s.trail;
+ switch(s.at){
+ case 1:return (t[0]?'John took a key from his waistcoat pocket. “Here. You’ll find Lawrence on the landing.”':'“Lawrence,” said John. “He’s up there now.”');
+ case 2:return (s.short?(t[1]?'“Cynthia’s room,” said Lawrence, barring the way.':'His eyes never left the adjoining door.'):t[1]?'“That goes through to Cynthia’s room,” he said. His hand closed over mine on the knob. “She’s asleep.”':'He gave me a most particular account of the difficulty of getting into a dressing-gown in a hurry. All the while he was watching the door to the next room.');
+ case 4:return finds[t[3]?'stain':t[2]?'cup':'lamp'][1];
+ case 5:return (s.short?'“A boot might have caught it,” he said.':t[4]?'“Naturally I may have stepped on a bit. You saw how dark it was.”':knows(s,'boot')?'“A chip will stick to anybody’s boot,” he said. “You must have a dozen yourself.”':knows(s,'contrast')?'“Glass in two pieces, china in a hundred,” he repeated. “I daresay a boot caught it.”':'He crossed the carpet to show me. It took him three very long strides to get anywhere near the table.');
+ case 7:return (s.confidence?'“I ground it up,” he said. “I thought it was Cynthia’s. She brings her coffee up here. A girl who handles poisons all day at the dispensary. What chance would she have?”\n“Have you asked her?”\n“My dear fellow, she might tell me.”':s.admitted&&s.refused?'“I put my heel on it deliberately. That much you may repeat. After what you’ve just said, you’ll understand if I keep the rest to myself.”':s.admitted?'“Very well. I put my heel on it. I did it on purpose.”\nHe took out his handkerchief. For a moment I thought he was going to cry. He dusted my cup.':s.refused?'“I think I’ve heard enough of your theories, Hastings.” Lawrence walked out. I wished I could have recalled my words.':'“If you want a medical opinion, Hastings, get a doctor who practises.”\nHe left me with the uncomfortable feeling that I had just lost my one opportunity.');
+ case 8:return lastExchange(s);
+ default:return '';
+ }
+}
 function reading(s){
+ if(s.reply)return s.reply.text;
+ // Older saves arrived with the preceding answer still to be read.
+ return [s.entered===s.at?'':parting(s),sceneText(s)].filter(Boolean).join('\n').trim();
+}
+function sceneText(s){
  const t=s.trail;
  switch(s.at){
  case 0:return (s.alive?'Emily finished her second egg. “Now, John, you may find out who broke my best Worcester cup. I have had quite enough excitement over that bottle.”':'Dorcas collected the two inverted cups. When one rattled against the other, John caught her by the wrist.\n“Sorry, Dorcas. I thought I was upstairs again.”')+
  '\nI remembered the little crash before dawn. There had been another sound, too, a moment afterwards.';
- case 1:return (t[0]?'John gave me the key. On the landing Lawrence moved aside to let me unlock the door.':'“Lawrence. He’s up there now.” I found him outside Emily’s door.')+
+ case 1:return (t[0]?'On the landing Lawrence moved aside to let me unlock the door.':'I found Lawrence outside Emily’s door.')+
  (s.alive?'\nAt five, Emily had rung violently for the medicine which Wilkins had taken away. Lawrence, hurrying in, had upset the table.':'\nWhen we broke in at dawn, Emily was still alive. I had gone straight to the bed. Lawrence had stopped just inside the door.')+
  '\n“The table went over,” Lawrence said now. “I suppose I caught it with my sleeve.”';
- case 2:return (s.short?(t[1]?'“Cynthia’s room,” said Lawrence, barring the way.':'His eyes never left the adjoining door.'):t[1]?'“That goes through to Cynthia’s room,” he said. His hand closed over mine on the knob. “She’s asleep.”':'He gave me a most particular account of the difficulty of getting into a dressing-gown in a hurry. All the while he was watching the door to the next room.')+
- '\nI knelt by the overturned table. The sun had got under it before me.\nI could see a lamp, the remains of a coffee cup and a most unappetising brown stain.';
+ case 2:return 'I knelt by the overturned table. The sun had got under it before me.\nI could see a lamp, the remains of a coffee cup and a most unappetising brown stain.';
  case 3:return finds[t[2]?'lamp':'cup'][1]+'\n“That accounts for the crash,” I said.\n“For both of them,” said Lawrence.\nThe odd thing was that the second sound had been quite soft. A little grinding noise.';
- case 4:return finds[t[3]?'stain':t[2]?'cup':'lamp'][1]+
- '\nLawrence had withdrawn to the landing. I found him balancing on one foot, like a stork.\n“Whatever are you doing?”\n“Getting a stone out of my shoe.”';
- case 5:return (s.short?'“A boot might have caught it,” he said.':t[4]?'“Naturally I may have stepped on a bit. You saw how dark it was.”':knows(s,'boot')?'“A chip will stick to anybody’s boot,” he said. “You must have a dozen yourself.”':knows(s,'contrast')?'“Glass in two pieces, china in a hundred,” he repeated. “I daresay a boot caught it.”':'He crossed the carpet to show me. It took him three very long strides to get anywhere near the table.')+
- '\nIn my room stood the tray of early tea which nobody had thought to take away. An experiment suggested itself.';
+ case 4:return 'Lawrence had withdrawn to the landing. I found him balancing on one foot, like a stork.\n“Whatever are you doing?”\n“Getting a stone out of my shoe.”';
+ case 5:return 'In my room stood the tray of early tea which nobody had thought to take away. An experiment suggested itself.';
  case 6:return (t[5]?'“By all means.” He opened the door at once. I had counted on his doing precisely the opposite.':'I put my cup on the carpet. He stepped neatly over it.\n“No,” I said. “Do it as you did this morning.”\nHe put his foot down again. This time he gave it a little turn.')+
  '\nWe heard John calling from the stairs.';
- case 7:return (s.confidence?'“I ground it up,” he said. “I thought it was Cynthia’s. She brings her coffee up here. A girl who handles poisons all day at the dispensary. What chance would she have?”\n“Have you asked her?”\n“My dear fellow, she might tell me.”':s.admitted&&s.refused?'“I put my heel on it deliberately. That much you may repeat. After what you’ve just said, you’ll understand if I keep the rest to myself.”':s.admitted?'“Very well. I put my heel on it. I did it on purpose.”\nHe took out his handkerchief. For a moment I thought he was going to cry. He dusted my cup.':s.refused?'“I think I’ve heard enough of your theories, Hastings.” Lawrence walked out. I wished I could have recalled my words.':'“If you want a medical opinion, Hastings, get a doctor who practises.”\nHe left me with the uncomfortable feeling that I had just lost my one opportunity.')+
- '\nDownstairs John put it quite simply. “What am I to tell the police?”';
+ case 7:return 'Downstairs, I found John in the library, pen in hand.\n“What am I to tell the police?”';
  }
 }
-function ending(s){
+function lastExchange(s){
  const line={
  confidence:'John wrote “Cynthia” and paused. “Was it her cup?”\n“I don’t know.”\nHe struck out the name. For the first time it occurred to me to be grateful for my friend’s slowness.',
  admission:'“On purpose?” John repeated. He wrote the words down and underlined them twice.',
@@ -86,7 +110,10 @@ function ending(s){
  discretion:'I told John about the heel. When he came to write down the reason, I said I couldn’t give him one. It was the exact truth.',
  silence:s.confidence?'I described the lamp, the cup and the stain. My notebook lay open between us. I kept my thumb over a girl’s name.':'I confined myself to the furniture. I fancy John knew exactly where I had stopped.'
  }[s.report];
- return [line,reckoning(s),s.callback,s.alive?'“Get that Belgian friend of yours,” Emily called from the passage. “And bring him in by the front door. I am perfectly well.”':'“There’s a friend of mine in the village,” I said. “He used to be with the Belgian police.”\n“Fetch him,” said John.',
+ return [line,reckoning(s),s.callback,s.alive?'“Get that Belgian friend of yours,” Emily called from the passage. “And bring him in by the front door. I am perfectly well.”':'“There’s a friend of mine in the village,” I said. “He used to be with the Belgian police.”\n“Fetch him,” said John.'].filter(Boolean).join('\n');
+}
+function ending(s){
+ return [s.entered===8?null:lastExchange(s),
  'At Leastways Cottage I knocked. My friend Hercule Poirot called down from the window above me.\n“Ah, Hastings! Be so good as to stand quite still. Before you come in, you will show me the soles of your shoes.”'].filter(Boolean).join('\n');
 }
 const pulls=[
@@ -254,7 +281,7 @@ function act(s,input){
  if(s.at>=8)return;
  const raw=typeof input==='string'?input.trim().slice(0,240):'';
  const {choice:i,topic:k,partial}=raw?intent(s,raw):{choice:input};
- if(i!==0&&i!==1){
+ if(s.reply||i!==0&&i!==1){
   if(!raw)return;
   const key=k||'unknown';
   s.counts[key]=(s.counts[key]||0)+1;

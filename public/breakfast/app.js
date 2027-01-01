@@ -163,7 +163,13 @@ for(let j=0;j<23;j++){
 }
 function currentView(){return (epilogue&&visitXIII)||state}
 function promptLead(){
- const s=currentView(),lv=nudge(s),cue=$('cue');cue.hidden=!lv;cue.dataset.level=lv;
+ const s=currentView(),cue=$('cue');
+ if(!staged&&s.reply){
+  cue.hidden=true;
+  $('moves').firstElementChild.classList.add('strong');
+  return;
+ }
+ const lv=nudge(s);cue.hidden=!lv;cue.dataset.level=lv;
  if(lv)cue.textContent=epilogue?promptXIII(s):twelfth?promptXII(s,lv):eleventh?promptXI(s,lv):tenth?promptX(s,lv):ninth?promptIX(s,lv):eighth?promptVIII(s,lv):seventh?promptVII(s,lv):(sixth&&s.reply?departures[s.at].cues:pulls[s.at])[lv-1];
  [...$('moves').children].forEach((b,i)=>{
    // Never mark either consequential decision as the preferred one.
@@ -208,15 +214,20 @@ function render(scroll=false){
   out.innerHTML='<h2>The next train</h2>'+paras(sentAway);
  }else if(done)out.innerHTML='<h2>'+(staged?endTitle(s):arrival?'At the lodge gates':cup?'A voice from above':s.alive?'The second egg':'An empty place')+'</h2>'+paras(ending(s));
  else if(s.aside)out.innerHTML='<q>'+html(s.aside.action)+'</q>'+paras(s.aside.text)+'<details><summary>Reread the scene</summary>'+paras(reading(s))+'</details>';
- else out.innerHTML=paras(reading(s));
+ else if(!staged&&s.reply){
+  out.className='cont';
+  const last=s.history.find(o=>o.main&&o.at===s.at);
+  out.innerHTML='<q style="quotes:none">'+html(s.reply.action)+'</q>'+paras(s.reply.text)+
+   '<details><summary>Reread the scene</summary>'+paras(last.text)+'</details>';
+ }else out.innerHTML=paras(reading(s));
  if(cup)showReaction(s,out);
- if(!epilogue&&s.at===0&&!s.aside&&carried===2){
+ if(!epilogue&&!s.reply&&s.at===0&&!s.aside&&carried===2){
   const warning=document.createElement('p');
   warning.className='bridge';
   warning.textContent=twelfth?'“Two accusations already, Hastings. A third without proof and you must leave. On paper you may suspect anybody you please.”':'I had made two charges without evidence. A third would put me on the next train.';
   out.appendChild(warning);
  }
- if(breakfast&&linked&&s.at===0&&!s.aside){
+ if(breakfast&&linked&&!s.reply&&s.at===0&&!s.aside){
   const bridge=document.createElement('p');
   bridge.className='bridge';
   bridge.textContent=first.clues?.includes('money')?'Three days later, I was still wondering how much John owed.':'Three days had passed since Evie left Styles.';
@@ -228,12 +239,15 @@ function render(scroll=false){
   const next=document.createElement('button');next.textContent=twelfth?'Continue to Poirot Explains →':eleventh?'Continue to The Last Link →':tenth?'Continue to A House of Cards →':ninth?'Continue to Ring for Dorcas →':eighth?'Continue to The Extra Cup →':seventh?'Continue to Within Earshot →':sixth?'Continue to Five Minutes →':fifth?'Continue to A Question of Identification →':fourth?'Continue to A Little Discretion →':cup?'Continue to The Little Grey Cells →':arrival?'Continue to Two Breakfasts →':'Continue to The Broken Cup →';
   next.onclick=()=>{save();location.assign(twelfth?'/epilogue/'+suffix:eleventh?'/last-link/'+suffix:tenth?'/cards/'+suffix:ninth?'/dorcas/'+suffix:eighth?'/extra-cup/'+suffix:seventh?'/earshot/'+suffix:sixth?'/five-minutes/'+suffix:fifth?'/identification/'+suffix:fourth?'/discretion/'+suffix:cup?'/grey-cells/'+suffix:arrival?'/two-breakfasts/':'/broken-cup/'+suffix)};$('moves').appendChild(next);
  }
- options(s).forEach((label,i)=>{
+ const awaiting=!staged&&s.reply;
+ const moves=awaiting?[departures[s.at]]:options(s);
+ moves.forEach((label,i)=>{
   const b=document.createElement('button');b.textContent=label;
   b.onclick=()=>epilogue?chooseXIII(s,i):done?(i?restart():journal()):twelfth?chooseXII(s,i):play(i);
   $('moves').appendChild(b)
  });
  $('type').hidden=done;
+ if(!staged)$('action').placeholder=awaiting?'Ask a follow-up…':'Try your own action…';
  $('improv').hidden=done||!available||localScene(s);
  $('progress').innerHTML=done?'End of Chapter '+number:'<span aria-hidden="true">'+Array.from({length:8},(_,n)=>'<b class="'+(n<=s.at?'done':'')+'"></b>').join('')+'</span>Part '+(s.at+1)+' of 8';
  if(epilogue)afterXIII(s);
@@ -268,7 +282,9 @@ function takeTurn(s,input){
  // V–XI use the running total in their own dialogue and endings.
  if(fifth||sixth||seventh||eighth||ninth||tenth||eleventh||twelfth||epilogue){act(s,input);return false}
  if(count===2){
-  s.history.push({at:s.at,main:true,text:reading(s),action:''},{at:s.at,action:raw,topic:'charge',text:'I had no evidence to offer.'});
+  if(!s.reply)s.history.push({at:s.at,main:true,text:reading(s),action:''});
+  s.history.push({at:s.at,action:raw,topic:'charge',text:'I had no evidence to offer.'});
+  if(s.reply)delete s.reply;
   s.outcome='dismissed';s.expelled=true;s.at=8;s.aside=null;
   return false;
  }
@@ -289,7 +305,7 @@ function play(input){
  if(twelfth&&interceptXII(state,input))return;
  cancelReply();
  clock();
- const request=takeTurn(view,input)&&!localScene(view)&&!(seventh&&state.at===7)&&available&&$('improvise').checked&&input.length>=2;
+ const request=(staged?takeTurn(view,input):openingTurn(view,input))&&!localScene(view)&&!(seventh&&state.at===7)&&available&&$('improvise').checked&&input.length>=2;
  $('action').value='';save();render(true);
  if(request&&view.aside)improvise(view);
 }
@@ -400,5 +416,6 @@ $('menuBtn').onclick=()=>{
  $('back').onclick=hide;$('journal').onclick=journal;$('restart').onclick=restart
 };
 if(epilogue)enterXIII(state);
+if(!staged)restoreOpening(state);
 render();
 

@@ -125,3 +125,53 @@ function warmOpening(s){
  link.rel='prefetch';link.as='image';link.fetchPriority='low';link.href=href;
  document.head.append(link);
 }
+
+// A decision is counted once. Keep its speaker, inspections and notebook open
+// until the reader actually leaves. The pending choice travels with the save.
+function openingTurn(s,input){
+ if(s.at>=8)return false;
+ const from=s.at,examined=s.examined;
+ if(s.reply){
+  const normal=line=>line.trim().toLowerCase().replace(/[.!]+$/,'').replace(/’/g,"'");
+  const q=typeof input==='string'?normal(input):'';
+  if(input===0||q===normal(departures[from])||
+    /^(?:i )?(?:1|a|option 1|continue|next|go on|carry on|go ahead|move on|move along|proceed|leave|wrap up|go ahead with it|skip|let's go)$/.test(q)){
+   s.trail.push(s.reply.choice);
+   s.at++;
+   s.entered=s.at;
+   // A last typed intervention before going upstairs still counts.
+   if(breakfast&&s.at===8)s.alive=prevented(s);
+   delete s.reply;
+   s.aside=null;s.asides=0;
+   if(breakfast)s.examined=false;
+   return false;
+  }
+  if(!q)return false;
+  // A follow-up can be a question even if it resembles a previous choice.
+  const repeated=intent(s,input).choice!==undefined;
+  const improvise=takeTurn(s,input);
+  return improvise||(repeated&&!s.expelled&&!s.aside?.topic);
+ }
+ const improvise=takeTurn(s,input);
+ if(s.expelled||s.at!==from+1||!departures[from])return improvise;
+
+ const turn=s.history.find(o=>o.main&&o.at===from);
+ const text=parting(s);
+ s.history.push({at:from,dialogue:true,action:turn.action,text});
+ s.reply={choice:s.trail.pop(),text,action:turn.action};
+ turn.action='';
+ s.at=from;
+ if(breakfast)s.examined=examined;
+ return false;
+}
+
+// On a pre-update save the player has already arrived. File the preceding
+// reply with its question without sending the player back to a previous room.
+function restoreOpening(s){
+ if(s.reply||s.expelled||!s.at||s.entered===s.at||!departures[s.at-1])return;
+ const turn=s.history.find(o=>o.main&&o.at===s.at-1);
+ if(!turn||!turn.action)return;
+ s.history.push({at:turn.at,dialogue:true,action:turn.action,text:parting(s)});
+ turn.action='';
+ s.entered=s.at;
+}

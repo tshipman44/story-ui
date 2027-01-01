@@ -104,7 +104,7 @@ function inspectLens(key,fromBook=false){
   seen=!seen;
   if(seen&&!inspected(state,item)){
    recordLook(state,item);save();markLenses(state);
-   if(cup&&key==='boot')options(state).forEach((label,i)=>$('moves').children[i].textContent=label);
+   if(cup&&!state.reply&&key==='boot')options(state).forEach((label,i)=>$('moves').children[i].textContent=label);
   }
   draw();
  }
