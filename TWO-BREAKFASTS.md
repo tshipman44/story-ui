@@ -71,3 +71,9 @@ Run `node --test tests/*.test.js` for all nine chapters.
 Continue from a completed Chapter IX or open `/dorcas/`. The cottage, morning room, bell board, croquet lawn, French windows, photographs and doorstep use the shared reader and two-floor house. The bell switch remembers the local sound preference. No sound plays on load, replay or restoration. A visual response and text accompany each strike.
 
 A private deduction about Monday requires typed investigation. Mary leaves her feelings implicit. Japp checks the milk round if Alfred was still in custody. John’s arrest follows on every completed route, with the charge following Emily’s timeline. The save records the late release, the request to check the parcel, Lawrence’s confidence and whether Hastings disclosed it. Run `node --test tests/*.test.js` for all ten chapters.
+
+## Chapter XI · A House of Cards
+
+Continue from Chapter X or open `/cards/`. Look around the Old Bailey, then inspect the drawer and decide what to send Sir Ernest. A completed investigation of the parcel gives a second way to challenge the evidence against John. The outcome of Lawrence’s cross-examination is recorded independently. Emily only appears on the attempted murder route. Two disruptions result in removal from court. The game-wide unsupported accusation limit still applies.
+
+At Kensington the reader can leave a theory for the finale. The notes to counsel and the private page use local rules. The final saved account includes `defence`, `lawrenceHelped`, `loveDisclosed`, `removed`, `fallen`, `sealed` and, if entered, `theory`. Treat a missing flag as false. Read the theory only when sealed. Run `node --test tests/*.test.js` to check all eleven chapters.
