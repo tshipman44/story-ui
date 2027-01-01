@@ -39,7 +39,6 @@
  .miniature{display:none}
 }
 @media(max-width:900px){
- #familyTitle{display:none}
  #scene{height:clamp(248px,79vw,min(420px,46svh))}
  #stage{top:55.5%;width:min(100cqw,102cqh)}
  #scene .title{top:3%}
