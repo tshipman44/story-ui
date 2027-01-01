@@ -8,9 +8,10 @@
 #stage:before{display:none}
 #picture,.still,#labels{position:absolute;inset:0}
 #picture,.still{background:url(thursday.webp) no-repeat;background-size:201% 201%}
-#labels button{position:absolute;transform:translate(-50%,-50%)}
+#labels button,#labels .face{position:absolute;transform:translate(-50%,-50%)}
 #labels .tag{transform:translate(-50%,-50%) rotate(-1.5deg);min-height:32px}
-#labels .face{width:34%;height:46%;border-radius:50%}
+#labels .lens[data-clue=cotton] .hotspot{translate:-16px -14px}
+#labels .face{cursor:pointer;width:34%;height:46%;border-radius:50%}
 #labels .lens{width:44px;height:44px;display:grid;place-items:center}
 #labels .hotspot{position:relative;inset:auto;box-shadow:0 2px 8px #351a1399}
 #labels .lens:hover .hotspot{background:#82532e}

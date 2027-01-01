@@ -84,6 +84,13 @@ function options(s){
  default:return ['Read my account','Play this chapter again'];
  }
 }
+function disguiseReply(sheet){
+ const words=(sheet.text||'').replace(/\b(?:as|impersonat(?:ed|ing|es?))\s+(?:mr\.?\s+)?(?:alfred|inglethorp)\b/gi,'');
+ // Ask for evidence without confirming the culprit before the reconstruction.
+ if(/\b(evelyn|evie|howard|john|mary|lawrence|cynthia|dorcas|bauerstein|alfred)\b/i.test(words))
+  return '“And what would you show a jury, Hastings, to prove who wore the beard?”';
+ return '“Very good. The clothes, certainly. But the person inside them?”';
+}
 function greeting(s){
  if(!s.sheet)return '“Nothing to tell me, Hastings?”\n“I prefer to hear your conclusions first.”\n“A precaution which, if generally adopted, would put an end to a great many books.”';
  const g=s.sheet,both=g.lead==='Alfred'&&g.ally==='Evelyn',pair=both||g.lead==='Evelyn'&&g.ally==='Alfred';
@@ -95,7 +102,7 @@ function greeting(s){
  g.text&&!g.lead&&!g.ally?'“You prefer to put it in your own words. Quite right. The police have a form for everything except an idea.”':
  (g.lead||g.ally||g.method)?'Poirot covered the names with one exceedingly neat thumb.\n“Now tell me, Hastings, if I remove the names, how much of your case remains?”':'“You have left yourself room for improvement,” said Poirot, handing it back.')+
  (s.reason?.timing?' \nHe tapped my last sentence. “You have considered the use a man might make of the courts. Very few people do.”':'')+
- (s.reason?.disguise?'\n“Very good. The clothes, certainly. But the person inside them?”':s.reason?.delay||g.night==='Monday'?'\nHe underlined the date. “I am glad you have given me two evenings to work with.”':'');
+ (s.reason?.disguise?'\n'+disguiseReply(g):s.reason?.delay||g.night==='Monday'?'\nHe underlined the date. “I am glad you have given me two evenings to work with.”':'');
 }
 function reading(s){
  const w=s.waiting;

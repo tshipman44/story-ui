@@ -2,7 +2,7 @@ const downstairs=[
  ['Drawing',12.5,'Drawing room',s=>knows(s,'seven')?'It was there I remembered the doctor’s muddy sleeve.':'The piano was very seldom opened, and in constant use.','piano','Look on the piano'],
  ['Hall',37,'Entrance hall',s=>knows(s,'found')?evidence.found[1]:'The hall table by the door. A large brass vase full of walking sticks stands under the stairs.','hall','Examine the hall table'],
  ['Dining',62,'Dining room',s=>'Our places at dinner. Coffee was brought into the drawing room afterwards.','dining','Recall who took coffee'],
- ['Pantry',87,'The pantry',s=>knows(s,'six')?evidence.six[1]:'Dorcas kept the good Worcester on the middle shelf.','silver','Look along the silver tray']
+ ['Pantry',87,'The pantry',s=>knows(s,'six')?evidence.six[1]:'Dorcas kept the good Worcester on the middle shelf.','silver','Ask Dorcas about the tray']
 ];
 const castIX=['Hercule Poirot','Inspector Japp','Mr Pritchard','Lawrence Cavendish','Dorcas','Mrs Pike'];
 const portraits=[
@@ -18,10 +18,11 @@ const propsIX={
  bottle:[88,66,'An emerald bottle with a particularly sinister stopper.','Read the small label'],
  stitch:[47,81,'Lawrence made a great business of straightening the end of his sleeve.','Watch his thumb'],
  mallet:[20,46,'The handle was quite smooth where his fingers had worn it.','Turn the mallet over'],
- silver:[47,70,'The cup caught a gleam from the tray beneath it.','Look along the tray'],
+ silver:[60,73,'Dorcas supported the little cup on the palm of her hand.','Ask to see the tray'],
  rim:[24,26,'A little light ran round the gold edge.','Follow the gilding'],
  grounds:[49,27,'A dark deposit marked one side of the cup.','Look at the dregs'],
- slip:[73,27,'The corner of a slip of paper stuck out beneath the tray.','Read the analyst’s note'],
+ sprig:[73,27,'A spray of blue flowers on the white china.','Turn the cup round'],
+ slip:[54,77,'A corner of folded paper showed beneath the napkin.','Read the analyst’s note'],
  handle:[22,61,'This handle had been set very slightly askew.','Look at the join'],
  base:[47,62,'I turned it over with some care.','Read the mark'],
  shards:[74,65,'The pieces were laid out on a folded napkin.','Examine the handle'],
@@ -46,7 +47,7 @@ function marksIX(s){
  for(const b of document.querySelectorAll('[data-inspect]')){
   const k=b.dataset.inspect,seen=knows(s,k);
   b.dataset.seen=String(seen);
-  b.setAttribute('aria-label',(seen?'Revisit ':'Examine ')+evidence[k][0].replace(/^[A-Z]/,c=>c.toLowerCase()));
+  b.setAttribute('aria-label',(seen?'Revisit ':'Examine ')+(k==='silver'?evidence[k][0]:evidence[k][0].replace(/^[A-Z]/,c=>c.toLowerCase())));
   if(b.classList.contains('china')){b.textContent=seen?'✓':'';continue}
   b.innerHTML='<span aria-hidden="true">'+(seen?'✓':'<svg class="icon"><use href="#lens"/></svg>')+'</span>';
  }
@@ -57,7 +58,15 @@ function inspectIX(s,k){
  pop(title,'<div class="crop"><div class="photo" style="background-image:url(/'+stagePicture(s)+'.webp);background-position:'+pos+';background-size:'+(s.at===6?'cover':'200% 200%')+';--x:'+x+'%;--y:'+y+'%"></div></div><div class="prose">'+paras(before)+'<div id="finding" aria-live="polite"></div></div><button class="primary" id="look">'+action+'</button><button class="plain" id="back">Back to the scene</button>');
  function reveal(){
   recordDetail(s,k,action);$('look').hidden=true;$('finding').innerHTML=paras(text);
-  document.querySelector('.photo').classList.add('near');
+  const photo=document.querySelector('.photo');
+  if(k==='silver'){
+   photo.style.backgroundImage='url(/extra-cup/tray.webp)';
+   photo.style.backgroundSize='cover';
+   photo.style.backgroundPosition='center';
+   photo.style.translate='0 0';
+   photo.style.transition='none';
+   photo.style.transform='none';
+  }else photo.classList.add('near');
  }
  $('back').onclick=hide;$('look').onclick=reveal;
  if(knows(s,k))reveal();
@@ -94,20 +103,20 @@ function showStage(s){
  $('stage').style.backgroundPosition=found?'100% 100%':v===1?'0% 100%':v===5?'100% 0%':tray||motor?'center':'0% 0%';
  $('moving').hidden=$('puppet').hidden=!motor;
  $('actor').hidden=staticShot;
- $('who').textContent=(found?'The brass vase':tray?'Touch a cup':castIX[v])+' ›';
+ $('who').textContent=(found?'The brass vase':tray?'Examine the tray':castIX[v])+' ›';
  $('actor').setAttribute('aria-label',castIX[v]);
  $('who').onclick=$('actor').onclick=()=>{
-  if(tray)return inspectIX(s,'rim');
+  if(tray)return inspectIX(s,knows(s,'slip')?'rim':'slip');
   const title=found?evidence.found[0]:castIX[v];
   pop(title,'<div class="prose">'+paras(found?evidence.found[1]:portraits[v])+'</div><button class="primary" id="back">Back to the scene</button>');
   $('back').onclick=hide;
  };
  if(!staticShot&&[0,2,3].includes(v))performIX(s,v);
  $('objects').replaceChildren();
- const keys=found?[]:tray?['rim','grounds','slip','handle','base','shards']:[[],['letter'],['cocoa','bottle','scope'],['stitch','mallet'],['silver'],[]][v];
+ const keys=found?[]:tray?['rim','grounds','sprig','handle','base','shards','slip']:[[],['letter'],['cocoa','bottle','scope'],['stitch','mallet'],['silver'],[]][v];
  for(const k of keys){
   const [x,y]=propsIX[k],b=document.createElement('button');
-  if(tray&&k!=='shards')b.className='china';
+  if(tray&&k!=='shards'&&k!=='slip')b.className='china';
   b.dataset.inspect=k;b.style.left=x+'%';b.style.top=y+'%';
   b.onclick=()=>inspectIX(s,k);$('objects').append(b);
  }

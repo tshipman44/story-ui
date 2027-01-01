@@ -29,7 +29,13 @@ function inspectVIII(s,k){
  pop(title,'<div class="crop"><div class="photo" style="background-image:url(/'+stagePicture(s)+'.webp);background-size:'+shot+';--x:'+x+'%;--y:'+y+'%"></div></div><div class="prose">'+paras(before)+'<div id="finding" aria-live="polite"></div></div><button class="primary" id="look">'+action+'</button><button class="plain" id="back">Back to the scene</button>');
  function reveal(){
   recordDetail(s,k,action);$('look').hidden=true;$('finding').innerHTML=paras(text);
-  document.querySelector('.photo').classList.add('near');
+  const photo=document.querySelector('.photo');
+  if(k==='baize'){
+   // Keep the lower edge in view throughout the zoom.
+   photo.style.transformOrigin='right bottom';
+   photo.style.translate='0 0';
+  }
+  photo.classList.add('near');
  }
  $('back').onclick=hide;$('look').onclick=reveal;
  if(knows(s,k))reveal();

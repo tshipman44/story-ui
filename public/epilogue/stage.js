@@ -127,10 +127,13 @@ function showStage(s){
  pic.dataset.cell=cell;
  labels.replaceChildren();
  function make(label,x,y,fn,kind='tag'){
-  const b=document.createElement('button');b.style.left=x+'%';b.style.top=y+'%';b.className=kind;
+  const b=document.createElement(kind==='face'?'span':'button');b.style.left=x+'%';b.style.top=y+'%';b.className=kind;
   if(kind==='tag')b.textContent=label;
   else if(kind==='lens')b.innerHTML='<span class="hotspot"><svg class="icon"><use href="#'+(knows(s,label)?'spark':'lens')+'"/></svg></span>';
-  b.setAttribute('aria-label',kind==='lens'?evidence[label][0]:label);b.onclick=fn;labels.append(b);
+  if(kind==='face')b.setAttribute('aria-hidden','true');
+  else b.setAttribute('aria-label',kind==='lens'?evidence[label][0]:label);
+  if(kind==='lens')b.dataset.clue=label;
+  b.onclick=fn;labels.append(b);
  }
  function lens(k,x,y){make(k,x,y,()=>{
   recordDetail(s,k,evidence[k][0]);showStage(s);
@@ -143,7 +146,7 @@ function showStage(s){
  if(pair){
   actor('Cynthia',29,36,()=>play('Ask Cynthia how long she has known Lawrence loves her.'));
   actor('Lawrence',69,25,()=>play('Ask Lawrence about his cuff.'));
-  lens('cotton',a===4?76:42,a===4?80:82);
+  lens('cotton',a===4?66:59,a===4?76:91);
  }else{
   actor('Hercule Poirot',50,32,()=>reviewXIII(s));
   lens('frame',12,73);lens(a===6?'paper':'pen',a===6?77:58,83);

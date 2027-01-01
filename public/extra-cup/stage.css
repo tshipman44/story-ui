@@ -1,3 +1,7 @@
+/* Leave the handwriting visible and the nearby cup separately selectable. */
+#objects button[data-inspect=slip]{width:15%;height:15%;min-width:40px;min-height:36px}
+#objects button[data-inspect=slip] span{right:auto;left:0;bottom:0;translate:-45% 25%}
+#objects button[data-inspect=slip] span:after{inset:0}
 #scene .colophon{display:none}
 #moving{position:absolute;inset:0;background:url(motor.webp) center/cover;clip-path:inset(0 0 50%);animation:road 8s steps(92) infinite}
 [data-act=motor] #actor{animation:ride .86s steps(6) infinite}

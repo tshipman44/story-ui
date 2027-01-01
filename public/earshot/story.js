@@ -37,8 +37,10 @@ function inherit(s,vii,cup){
  return s;
 }
 function hourVIII(s){
- const m=({imminent:718,urgent:722,delayed:774}[s.risk]||722)+(s.strayed?3:0)+[1,3,4,6,9,11,13,16,18][s.at];
- return Math.floor(m/60)+'.'+String(m%60).padStart(2,'0')+(m<720?' am':' pm');
+ // VII ends five minutes after Hastings takes his post. Keep IX's departure fixed.
+ const endVII=({imminent:723,urgent:727,delayed:779}[s.risk]||727);
+ const m=endVII+(s.strayed?3:0)+[0,2,3,4,6,8,9,11,13][s.at];
+ return (Math.floor(m/60)%12||12)+'.'+String(m%60).padStart(2,'0')+(m<720?' am':' pm');
 }
 const voiceVIII=s=>s.at===0?0:s.at<=3?1:s.at<=6?2:3;
 const crossed=s=>knows(s,'doubt')||knows(s,'confidence');
