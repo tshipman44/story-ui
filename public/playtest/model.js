@@ -24,7 +24,10 @@ function reportModel(rows,now=Date.now(),days=90,windowMs=86400000){
   const cells=[cell('Reached',starts)];
   for(const [title,span] of [['30 min',1800000],['24 hours',day],['7 days',day*7]]){
    const mature=starts.filter(e=>now-e.t>=span);
-   const yes=mature.filter(e=>players.get(e.player).some(x=>view(x)&&x.t>=e.t&&x.t-e.t<=span&&(i===13?x.chapter===13&&x.d.complete:x.chapter===i+1)));
+   const yes=mature.flatMap(e=>{
+    const next=players.get(e.player).find(x=>view(x)&&x.t>=e.t&&x.t-e.t<=span&&(i===13?x.chapter===13&&x.d.complete:x.chapter===i+1));
+    return next?[e,next]:[];
+   });
    cells.push(rate(title,yes,mature));
   }
   const ready=starts.filter(e=>now-e.t>=windowMs);
@@ -72,7 +75,8 @@ function reportModel(rows,now=Date.now(),days=90,windowMs=86400000){
   if(first.t<cut||now-first.t<7*day)continue;
   const i=Number(list.some(e=>e.session_id===first.session_id&&e.kind==='typed'));
   cohorts[i].push(first);
-  if(list.some(e=>e.session_id!==first.session_id&&e.t-first.t<=7*day&&view(e)))back[i].push(first);
+  const next=list.find(e=>e.session_id!==first.session_id&&e.t-first.t<=7*day&&view(e));
+  if(next)back[i].push(first,next);
  }
  const detective=recent.filter(e=>e.kind==='deduction');
  const metrics=[['pair','Both culprits'],['method','Poisoning method'],['night','Correct night'],['trap','Courtroom trap'],['partner','Accomplice evidence']].map(([k,name])=>{
@@ -81,7 +85,9 @@ function reportModel(rows,now=Date.now(),days=90,windowMs=86400000){
  });
  const actions=recent.filter(e=>e.kind==='typed');
  const replies=recent.filter(e=>e.kind==='answer');
- const risk=actions.filter(e=>flags.some(f=>f.player===e.player&&replies.some(r=>r.d.turn===e.d.turn&&r.d.screen===f.d.screen)));
+ const flaggedScreens=new Set(flags.map(f=>f.player+f.d.screen));
+ const flaggedTurns=new Set(replies.filter(e=>flaggedScreens.has(e.player+e.d.screen)).map(e=>e.d.turn));
+ const risk=actions.filter(e=>flaggedTurns.has(e.d.turn));
  const rank=r=>r.sort((a,b)=>b.slice(1).reduce((n,c)=>n+c.n,0)-a.slice(1).reduce((n,c)=>n+c.n,0));
  return {sessions,stats:[cell('Players',recent,count(recent)),cell('Sessions',sessions.map(s=>s.first)),cell('Custom actions',actions),cell('Felt off',flags)],
  chapters,friction:rank([...friction].map(([k,[a,b,c]])=>[k,cell('Flags',a),cell('Stalls',b),cell('Stops',c)])),

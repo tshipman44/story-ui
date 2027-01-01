@@ -26,7 +26,7 @@ async function refresh(initial=false){
   data=[...new Map(collected.map(e=>[e.id,e])).values()];
   $('login').hidden=true;$('report').hidden=$('logout').hidden=false;
   $('status').textContent='';render();
- }catch(e){if(!initial||$('login').hidden)$('status').textContent=e.message}
+ }catch(e){if(!initial||$('login').hidden){$('status').textContent=e.message;if($('report').hidden)$('login').hidden=false}}
 }
 $('login').onsubmit=async e=>{
  e.preventDefault();
@@ -45,7 +45,7 @@ function render(){
  links=[];model=reportModel(data,Date.now(),+$('days').value,+$('span').value);
  const period=$('span').selectedOptions[0].textContent;
  $('stats').innerHTML=model.stats.map(c=>link(c,c.label,esc(c.label)+'<strong>'+c.n+'</strong>')).join('');
- $('intro').textContent=model.sessions.length?'Select any nonzero value to see matching sessions. One player represents one browser. Sessions split after 30 minutes of inactivity. Times are local.':'No sessions in this period. Charts will fill in as testers play.';
+ $('intro').textContent=model.sessions.length?'Select any nonzero value to see matching sessions. One player represents one browser. Sessions split after 30 minutes of inactivity. Return rates link both visits. Times are local.':'No sessions in this period. Charts will fill in as testers play.';
  function chart(title,desc,rows,mixed=false){
   const max=rows[0]?.slice(1).map((c,i)=>Math.max(1,...rows.map(r=>r[i+1].n)));
   const head=mixed?'':rows[0]?.slice(1).map(c=>'<th>'+esc(c.label)+'</th>').join('');

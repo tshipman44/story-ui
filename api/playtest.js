@@ -78,6 +78,9 @@ export default async function handler(req,res){
  try{
   const b=req.body||{};
   if(b.action==='collect'){
+   // Ignore preview checks and common non-player clients without retaining user agents.
+   if((process.env.VERCEL_ENV==='production'&&req.headers.host!=='story-ui-lyart.vercel.app')||
+      /bot\b|crawler|spider|headlesschrome|vercel-screenshot|vercel-favicon/i.test(req.headers['user-agent']||''))return res.status(204).end();
    if(!Array.isArray(b.events)||!b.events.length||b.events.length>24)return reply(400,{error:'Invalid batch'});
    const rows=b.events.map(event);
    if(rows.some(x=>!x))return reply(400,{error:'Invalid event'});
@@ -95,7 +98,7 @@ export default async function handler(req,res){
    }
   }
   if(!admin(req))return reply(401,{error:'Sign in to view sessions.'});
-  if(b.action==='analyse'&&uuid.test(b.session)){
+  if(b.action==='analyse'&&typeof b.session==='string'&&uuid.test(b.session)){
    if(limited('analysis',10))return reply(429,{error:'Please wait before analysing another session.'});
    return reply(200,{text:await analyse(b.session)});
   }
@@ -103,7 +106,8 @@ export default async function handler(req,res){
   const offset=Number.isSafeInteger(b.offset)&&b.offset>0?b.offset:0;
   const since=new Date(Date.now()-90*day).toISOString();
   if(!offset)await db('happened=lt.'+since,'DELETE');
-  const rows=await db('select=id,player,session_id,happened,chapter,part,kind,detail&happened=gte.'+since+'&order=happened.asc,id.asc&limit=400&offset='+offset);
+  // Start the study after the two initial deployment probes.
+  const rows=await db('select=id,player,session_id,happened,chapter,part,kind,detail&received=gte.2027-01-01T22:01:53Z&happened=gte.'+since+'&order=happened.asc,id.asc&limit=400&offset='+offset);
   return reply(200,{rows});
  }catch{return reply(503,{error:'Service unavailable. Please retry.'})}
 }

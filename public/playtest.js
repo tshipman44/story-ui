@@ -19,7 +19,7 @@
   ['Mr Philips','philips'],['Mr Wells','wells'],['Annie','annie']
  ].map(([name,s])=>[name,new RegExp('\\b(?:'+s+')\\b','i')]);
  function identify(text){
-  let first=Infinity,who='';
+  let first=Infinity,who='';text=text.replace(/\b(Mrs?|Dr)\./gi,'$1');
   for(const [name,re] of personNames){const i=text.search(re);if(i>=0&&i<first){who=name;first=i}}
   return who;
  }
@@ -28,7 +28,7 @@
  const clueSelector='[data-find],#objects button,[data-inspect]:not(.face),#labels .lens,#study,#closer';
  function target(text){
   const direct=text.match(/^(?:(?:please |i )?(?:ask|question|tell|approach|press|speak to|talk to|turn to|confront|interview|say to|whisper to|address)\s+)?((?:(?:miss|mr|mrs|dr|inspector|sir)\.?\s+)?[\w’'-]+)/i);
-  const explicit=direct&&identify(direct[1]);
+  const explicit=direct&&identify(direct[1].replaceAll('.',''));
   if(!/\?|^(?:ask|question|interview|press|talk to|speak to|inquire|why|what|how|when|where|who|did|does|can|could|would|is|are|was|were)\b/i.test(text))return ['Other action','action'];
   if(explicit)return [explicit,'addressed'];
   const names=new Set([...document.querySelectorAll('#scene '+charSelector.split(',').join(',#scene '))].filter(b=>b.getClientRects().length).map(b=>identify(label(b))).filter(Boolean));
@@ -62,7 +62,7 @@
   ls.setItem('styles.seen',String(t));return sid;
  }
  function add(kind,data={},at=ctx){
-  if(!at||ls.getItem(off))return;
+  if(!at||ls.getItem(off)||navigator.webdriver)return;
   const t=Date.now();
   if(!session||t-Number(ls.getItem('styles.seen'))>=1800000||ls.getItem('styles.sid')!==session){
    const old=session;session=identity();
@@ -121,7 +121,7 @@
   return {turn,share,person};
  }
  function answer(ref,source){
-  if(!ref)return;
+  if(!ref||ls.getItem(off))return;
   const panel=source==='interrupted'?'':by('modal').open?by('modalTitle').innerText:[...by('passage').children].filter(n=>!['Q','DETAILS'].includes(n.tagName)).map(n=>n.innerText).join('\n');
   add('answer',{...ref,source,text:panel});
  }
