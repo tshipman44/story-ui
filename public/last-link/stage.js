@@ -81,12 +81,11 @@ function deductionSheet(s){
  '<div class="label12">How was it to be done?</div><div class="methods12">'+method+'</div>'+
  '<div class="line12 night"><strong>Intended night</strong>'+['Monday','Tuesday'].map(t=>'<button class="piece" data-field="night" data-mark="'+t+'">'+t+'</button>').join('')+'</div>'+
  '<label class="label12" for="margin12">My explanation · optional</label><textarea id="margin12" rows="2" maxlength="240" placeholder="What gave them away?">'+html(g.text||'')+'</textarea>'+
- (available?'<label id="consent12"><input type="checkbox" id="assess12">Send only this explanation to Google Gemini for interpretation. Optional.</label>':'<small>Stays on this device. Local interpretation only.</small>')+
+ (available?'<label id="consent12"><input type="checkbox" id="assess12" autocomplete="off">Send only this explanation to Google Gemini for interpretation. Optional.</label>':'<small>Stays on this device. Local interpretation only.</small>')+
  '<button class="primary" id="hand12">Show Poirot my sheet</button><button class="plain" id="back">Save draft and return</button></div>');
  const marks=document.querySelectorAll('#scores [data-field]');
  function draw(){
   marks.forEach(b=>b.setAttribute('aria-pressed',String(g[b.dataset.field]===b.dataset.mark)));
-  if($('assess12'))$('assess12').disabled=!g.text?.trim();
  }
  marks.forEach(b=>b.onclick=()=>{
   const {field,mark}=b.dataset;
