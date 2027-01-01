@@ -77,3 +77,9 @@ A private deduction about Monday requires typed investigation. Mary leaves her f
 Continue from Chapter X or open `/cards/`. Look around the Old Bailey, then inspect the drawer and decide what to send Sir Ernest. A completed investigation of the parcel gives a second way to challenge the evidence against John. The outcome of Lawrence’s cross-examination is recorded independently. Emily only appears on the attempted murder route. Two disruptions result in removal from court. The game-wide unsupported accusation limit still applies.
 
 At Kensington the reader can leave a theory for the finale. The notes to counsel and the private page use local rules. The final saved account includes `defence`, `lawrenceHelped`, `loveDisclosed`, `removed`, `fallen`, `sealed` and, if entered, `theory`. Treat a missing flag as false. Read the theory only when sealed. Run `node --test tests/*.test.js` to check all eleven chapters.
+
+## Chapter XII · The Last Link
+
+Continue from XI or open `/last-link/`. The private deduction sheet supports a principal, an accomplice, a method, an intended night and a short explanation. The prior sealed account is available to reread or explicitly copy. The sheet works offline. A separate unchecked option, when Gemini is configured, sends only the explanation for interpretation. A model response is limited to three flags and cannot supply the solution or decide a charge.
+
+For the epilogue, read the completed XII save linked to the current XI run. `sheet` records the original choices, `reason` the interpretation, and `methodRight`, `caughtMonday`, `linkedNight`, `solvedTrap`, `guided`, `partner`, `proof`, `slip`, `bluff` and `kept` record how Hastings participated. Omitted flags are false. Mary always speaks in public. Only a confirmed third unsupported public accusation ends the inquiry. The epilogue is a separate chapter. Run `node --test tests/*.test.js` to check all twelve chapters.
