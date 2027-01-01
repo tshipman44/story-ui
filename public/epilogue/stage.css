@@ -1,6 +1,5 @@
 @font-face{font-family:Hand;src:url(Hand.woff);font-display:swap}
 .ink{font:1.47rem/1.15 Hand,cursive;color:#25486b}
-#familyTitle{display:none}
 #scene .room{background-size:cover;background-position:center;filter:blur(10px) brightness(.57)}
 #scene .title{top:5%}
 #scene h1{font-size:min(7cqw,5.6cqh)}
